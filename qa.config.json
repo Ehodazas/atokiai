@@ -3,12 +3,14 @@
   "basePath": "/atokiai/",
   "pages": [
     "",
+    "nameliai/",
     "nameliai/rukas",
+    "poilsis",
     "pries-atvykstant",
     "uzklausa",
     "en/",
     "en/cabins/toluma",
-    "en/before-you-arrive",
+    "en/stay",
     "en/enquiry"
   ],
   "requiredFeatures": [
@@ -19,11 +21,12 @@
     "@map",
     "@search",
     "@booking-form",
-    "@compare",
     "@conditions",
     "@i18n",
     "@directions",
-    "@reduced-motion"
+    "@reduced-motion",
+    "@catalogue",
+    "@calendar"
   ],
   "integrationFeatures": [],
   "integration": {

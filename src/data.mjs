@@ -30,7 +30,7 @@ export const cabins = [
   {
     slug: 'rukas', name: 'Rūkas', cap: 2, base: 89, area: 28, bedrooms: 1, pets: false, ownSauna: false,
     toWater: 15, toNeighbour: 140, terrace: 'N', size: [4, 7],
-    label: { x: 15, y: 22 },
+    label: { x: 15, y: 26 },
     rooms: [[0, 0, 4, 4.2, 'bed'], [0, 4.2, 2.4, 2.8, 'bath'], [2.4, 4.2, 1.6, 2.8, 'entry']],
     lt: {
       kicker: 'Porai, tarp nendrių',
@@ -82,7 +82,7 @@ export const cabins = [
   {
     slug: 'krantas', name: 'Krantas', cap: 4, base: 139, area: 54, bedrooms: 2, pets: false, ownSauna: false,
     toWater: 4, toNeighbour: 110, terrace: 'N', size: [5, 12],
-    label: { x: 60, y: 22 },
+    label: { x: 60, y: 25 },
     rooms: [[0, 0, 5, 6, 'living'], [0, 6, 2.5, 3.5, 'bed'], [2.5, 6, 2.5, 3.5, 'bed'], [0, 9.5, 5, 2.5, 'bath']],
     lt: {
       kicker: 'Šeimai, prie pat vandens',
@@ -112,7 +112,7 @@ export const cabins = [
     rooms: [[0, 0, 4, 3.4, 'bed'], [4, 0, 4, 3.4, 'bed'], [0, 3.4, 5, 2.6, 'living'], [5, 3.4, 3, 2.6, 'bath']],
     lt: {
       kicker: 'Šeimai su augintiniu, pievoje',
-      lead: 'Du sujungti nedideli tūriai pievoje prie senos liepos. Žemyn per šlaitą – ežeras.',
+      lead: 'Du sujungti nedideli pastatai pievoje prie senos liepos. Ežeras – šlaito apačioje.',
       story: 'Šviesiai pilkos lentos, balti langų rėmai ir molio čerpių stogas. Du atskiri miegamieji abiejuose galuose, tarp jų – kaimiška virtuvė su atviromis lentynomis. Pieva prieš terasą – vaikams ir šuniui.',
       material: 'Dažytos lentos, molio čerpės',
       beds: 'Dvi dvigulės lovos',
@@ -139,12 +139,12 @@ export const cabins = [
     lt: {
       kicker: 'Kompanijai, atokiausias',
       lead: 'Didžiausias ir atokiausias namelis ant kalvos miško pakraštyje, su savo rąstine pirtimi.',
-      story: 'Ilgas tūris kaip daržinė: statūs juodi šlaitai, dvigubo aukščio svetainė su atvira stogo konstrukcija ir didelis langas, pro kurį ežeras matyti iš toli. Pirtis – už 10 m, tik šio namelio svečiams.',
+      story: 'Ilgas, daržinę primenantis pastatas su stačiu juodu stogu. Svetainė – per du aukštus, su atvira stogo konstrukcija, o pro didelį langą ežeras matyti iš toli. Pirtis stovi už 10 m ir skirta tik šio namelio svečiams.',
       material: 'Juodai dažytos lentos, metalinis stogas',
       beds: 'Trys dvigulės lovos',
-      unique: ['Sava rąstinė pirtis (įskaičiuota)', 'Dvigubo aukščio svetainė', 'Stalas 6–8 žmonėms'],
+      unique: ['Sava rąstinė pirtis (įskaičiuota)', 'Svetainė per du aukštus', 'Stalas 6–8 žmonėms'],
       know: ['Iki vandens – 160 m nuo kalvos', 'Iki artimiausio namelio – 220 m'],
-      caption: ['Toluma ant kalvos', 'Ežeras iš toli', 'Dvigubo aukščio svetainė', 'Miegamasis', 'Atvira stogo konstrukcija', 'Vaizdas pro didįjį langą'],
+      caption: ['Toluma ant kalvos', 'Ežeras iš toli', 'Svetainė per du aukštus', 'Miegamasis', 'Atvira stogo konstrukcija', 'Vaizdas pro didįjį langą'],
     },
     en: {
       kicker: 'For a group, the most secluded',

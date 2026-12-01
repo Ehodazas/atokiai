@@ -120,9 +120,9 @@
       const chk = check();
       if (!chk.ok && !chk.empty) { showErr(search, chk.err); $('[data-field=in]', search).focus(); return; }
       showErr(search, ''); syncUrl(); renderPlan(true);
-      $('#teritorija').scrollIntoView({ block: 'start' });
-      $('#plan-h').setAttribute('tabindex', '-1'); $('#plan-h').focus({ preventScroll: true });
+      if (!matchMedia('(min-width: 1024px)').matches) plan.scrollIntoView({ block: 'start' });
     });
+    $('[data-testid=primary-cta]')?.addEventListener('click', () => setTimeout(() => $('[data-field=in]', search).focus({ preventScroll: true }), 0));
     function renderPlan(animate) {
       const chk = check(); let free = 0;
       D.cabins.forEach((c, i) => {
@@ -179,7 +179,9 @@
     // Sticky search summary (mobile) when the search form is off screen
     const bar = $('[data-testid=search-bar]');
     function renderBar(chk = check()) { $('[data-search-summary]', bar).textContent = chk.ok ? `${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}, ${guestsTxt(st.ad + st.ch)}` : S.search.none; }
-    new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting || !card.hidden; }).observe(search);
+    const seen = new Map(); const hero = $('.hero');
+    new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); bar.hidden = [...seen.values()].some(Boolean) || !card.hidden; }).observe(search);
+    new IntersectionObserver(es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); bar.hidden = [...seen.values()].some(Boolean) || !card.hidden; }).observe(hero);
     $('[data-testid=search-change]', bar).addEventListener('click', e => { e.preventDefault(); search.scrollIntoView({ block: 'center' }); $('[data-field=in]', search).focus({ preventScroll: true }); });
     const chk0 = check(); if (!chk0.ok && !chk0.empty) showErr(search, chk0.err);
     renderPlan(false);
@@ -191,19 +193,56 @@
     const c = cabinBy(box.dataset.cabin); const form = $('[data-price-form]', box); const out = $('[data-testid=breakdown]', box);
     if (!c.pets) st.pet = false;
     bindFields(form, render);
-    function render() {
+    function render(k) {
+      if (k === 'in' && toUTC(st.in)) view = startOf(toUTC(st.in));
       const chk = check(); syncUrl();
-      showErr(form, chk.ok || chk.empty ? '' : chk.err);
+      showErr(form, chk.ok || chk.empty || (st.in && !st.out) ? '' : chk.err);
+      cal?.render();
       let barTxt = `${lt ? 'nuo' : 'from'} ${eur(c.base)} ${S.card.perNight}`;
       if (chk.ok) {
         const s = status(c, chk);
         if (s === 'free') { const q = quote(c, chk); out.classList.add('is-updating'); out.innerHTML = `<p>${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}</p>${breakdownHTML(q)}`; requestAnimationFrame(() => out.classList.remove('is-updating')); barTxt = `${S.price.total}: ${eur(q.total)}`; }
         else out.innerHTML = `<p class="field-error">${s === 'booked' ? S.enquiry.errBooked : S.enquiry.errUnfit}</p>`;
-      } else out.innerHTML = `<p class="muted">${S.price.pick}</p>`;
+      } else out.innerHTML = `<p class="muted">${st.in && !st.out ? S.cal.hint : S.price.pick}</p>`;
       $('[data-bar-total]').textContent = barTxt;
       const q = query({ cabin: c.slug }, ['cabin', 'in', 'out', 'ad', 'ch', 'pet', 'sauna', 'tub']);
       $$('[data-enquiry-link]').forEach(a => { a.href = `${D.routes.enquiry}?${q}`; });
     }
+    // Availability calendar (shared data): first click = check-in, second = check-out.
+    const calEl = $('[data-cal]', box);
+    const monthFmt = new Intl.DateTimeFormat(D.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const fullFmt = new Intl.DateTimeFormat(D.locale, { dateStyle: 'long', timeZone: 'UTC' });
+    const wd = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(D.locale, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + i)));
+    const bookedNight = d => (D.availability[c.slug] || []).some(([x, y]) => d >= toUTC(x) && d < toUTC(y));
+    const startOf = ms => { const x = new Date(ms); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), 1); };
+    let view = startOf(toUTC(st.in) || today);
+    const cal = {
+      render() {
+        const a = toUTC(st.in), b = toUTC(st.out); const picking = a && !b;
+        const first = new Date(view); const y = first.getUTCFullYear(), m = first.getUTCMonth();
+        const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); const lead = (first.getUTCDay() + 6) % 7;
+        const limit = picking ? (() => { let d = a; while (d - a < D.pricing.maxNights * DAY && !bookedNight(d)) d += DAY; return d; })() : 0;
+        let cells = Array(lead).fill('<td></td>');
+        for (let i = 1; i <= days; i++) {
+          const d = Date.UTC(y, m, i); const past = d < today; const bk = bookedNight(d);
+          const disabled = past || (picking ? (d <= a || d > limit) : bk);
+          const cls = ['cal__day', bk && 'is-booked', past && 'is-past', (d === a || d === b) && 'is-edge', a && b && d > a && d < b && 'is-range'].filter(Boolean).join(' ');
+          cells.push(`<td><button type="button" class="${cls}" data-day="${iso(d)}"${disabled ? ' disabled' : ''} aria-pressed="${d === a || d === b}" aria-label="${fullFmt.format(d)}${bk ? `, ${S.cal.booked}` : ''}">${i}</button></td>`);
+        }
+        const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+        calEl.innerHTML = `<p class="cal__h">${S.cal.h}</p><div class="cal__bar"><button type="button" class="cal__nav" data-m="-1" aria-label="${S.cal.prev}"${view <= startOf(today) ? ' disabled' : ''}>‹</button><p class="cal__month" aria-live="polite">${monthFmt.format(view)}</p><button type="button" class="cal__nav" data-m="1" aria-label="${S.cal.next}">›</button></div>
+          <table><thead><tr>${wd.map(w => `<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+          <p class="cal__legend"><span class="b">${S.cal.legendBooked}</span><span class="s">${S.cal.legendSel}</span></p>${picking ? `<p class="cal__hint">${S.cal.hint}</p>` : ''}`;
+      },
+    };
+    calEl.addEventListener('click', e => {
+      const nav = e.target.closest('[data-m]'); const day = e.target.closest('[data-day]');
+      if (nav) { const v = new Date(view); view = Date.UTC(v.getUTCFullYear(), v.getUTCMonth() + +nav.dataset.m, 1); cal.render(); $(`[data-m="${nav.dataset.m}"]`, calEl)?.focus(); return; }
+      if (!day) return;
+      if (toUTC(st.in) && !st.out && toUTC(day.dataset.day) > toUTC(st.in)) st.out = day.dataset.day; else { st.in = day.dataset.day; st.out = ''; }
+      $$('[data-field=in]', form).forEach(i => { i.value = st.in; }); $$('[data-field=out]', form).forEach(i => { i.value = st.out; });
+      render(); $(`[data-day="${day.dataset.day}"]`, calEl)?.focus();
+    });
     render();
   }
 

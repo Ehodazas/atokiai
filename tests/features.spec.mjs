@@ -12,7 +12,7 @@ async function search(page, { inD = D.in, outD = D.out, ad = '2', pet = false } 
   await f.getByLabel('Išvykimas').fill(outD);
   await f.getByLabel('Suaugę').selectOption(ad);
   if (pet) await f.getByLabel('Su šunimi').check();
-  await page.getByTestId('primary-cta').click();
+  await f.getByTestId('search-submit').click();
 }
 
 test.describe('navigation @navigation', () => {
@@ -115,7 +115,8 @@ test.describe('cabin pages @cabin', () => {
     test(`${name}: title, specs, price table and enquiry link`, async ({ page }) => {
       await page.goto(`nameliai/${slug}`);
       await expect(page.locator('h1')).toHaveText(name);
-      await expect(page.getByTestId('specs').locator('div')).toHaveCount(10);
+      await expect(page.getByTestId('specs').locator('div')).toHaveCount(6);
+      await expect(page.getByTestId('calendar').locator('table')).toBeVisible();
       await expect(page.locator('.ptable tbody tr')).toHaveCount(2);
       await expect(page.getByTestId('cabin-cta')).toHaveAttribute('href', new RegExp(`cabin=${slug}`));
     });
@@ -161,12 +162,41 @@ test.describe('booking enquiry @booking-form', () => {
   });
 });
 
-test.describe('comparison @compare', () => {
-  test('table lists all five cabins with capacity and price', async ({ page }) => {
+test.describe('cabin catalogue and stay @catalogue', () => {
+  test('catalogue shows five individual compositions with prices', async ({ page }) => {
+    await page.goto('nameliai/');
+    for (const s of ['rukas', 'silas', 'krantas', 'liepa', 'toluma']) await expect(page.getByTestId(`cat-${s}`)).toBeVisible();
+    await expect(page.getByTestId('cat-toluma')).toContainText('nuo 189 €');
+    await page.getByTestId('cat-liepa').getByRole('link', { name: 'Liepa' }).click();
+    await expect(page.locator('h1')).toHaveText('Liepa');
+  });
+  test('home index links every cabin; stay page lists extras with prices', async ({ page }) => {
     await page.goto('./');
-    const rows = page.getByTestId('compare').locator('tbody tr');
-    await expect(rows).toHaveCount(5);
-    await expect(rows.filter({ hasText: 'Toluma' })).toContainText('189 €');
+    await expect(page.getByTestId('cabin-index').locator('li')).toHaveCount(5);
+    await page.goto('poilsis');
+    await expect(page.locator('h1')).toHaveText('Poilsis');
+    await expect(page.locator('main')).toContainText('60 €');
+  });
+});
+
+test.describe('availability calendar @calendar', () => {
+  test('booked nights are disabled; two clicks pick dates and update the price', async ({ page }) => {
+    await page.goto('nameliai/silas' + q());
+    const cal = page.getByTestId('calendar');
+    await expect(cal.locator('.cal__month')).toContainText('2027');
+    await expect(cal.locator('[data-day="2027-06-18"]')).toBeDisabled();
+    await expect(cal.locator('[data-day="2027-06-18"]')).toHaveClass(/is-booked/);
+    await cal.locator('[data-day="2027-06-22"]').click();
+    await cal.locator('[data-day="2027-06-24"]').click();
+    await expect(page).toHaveURL(/in=2027-06-22.*out=2027-06-24/);
+    await expect(page.getByTestId('pricebox').getByTestId('total')).toHaveText(eur(288)); // 2 × (109 + 20) + 30
+  });
+  test('check-out cannot run across a booked night', async ({ page }) => {
+    await page.goto('nameliai/silas' + q());
+    const cal = page.getByTestId('calendar');
+    await cal.locator('[data-day="2027-06-15"]').click();
+    await expect(cal.locator('[data-day="2027-06-18"]')).toBeEnabled(); // check-out on the arrival day of the next guest is fine
+    await expect(cal.locator('[data-day="2027-06-19"]')).toBeDisabled();
   });
 });
 

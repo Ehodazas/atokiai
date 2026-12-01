@@ -25,12 +25,13 @@
 | Teritorijos planas (signature) | SVG planas, nameliai – mygtukai; be datų rodo visus su „nuo“ kaina; pasirinkus datas ir svečius: laisvas / užimtas / per mažas; paspaudus – kortelė (apatinis lapas mobile) su suma ir CTA; aria-live rezultatas | availability.json [DEMO] → realiai iCal sinchronizacija (žr. Adaptacija) | @map |
 | Datų ir svečių pasirinkimas | Datos, suaugę, vaikai, gyvūnas; min. naktų taisyklė; perduodama URL parametrais tarp puslapių ir kalbų | – | @search |
 | Rezervacijos užklausa (+ dovanų kuponas) | Iš anksto užpildyta; tipas: rezervacija / dovanų kuponas; vardas, tel./el. paštas, sutikimas; demo – nesiunčiama, aiškus pranešimas | demo: nesiunčiama → realiai Formspree / el. paštas | @booking-form |
-| Namelių palyginimas | Statinė lentelė (5 eilutės): talpa, miegamieji, privatumas, vaizdas, gyvūnai, pirtis, kaina nuo | cabins.json | @compare |
+| Namelių katalogas | /nameliai/: penkios individualios asimetrinės kompozicijos (ne kortelės); pradžioje – trumpas turinio sąrašas | cabins.json | @catalogue |
+| Užimtumo kalendorius | Namelio kainos bloke: mėnuo, užimtos naktys perbrauktos ir neaktyvios, 2 paspaudimai = atvykimas/išvykimas, neleidžia per užimtą naktį | availability (bendri duomenys) | @calendar |
 | Sąlygos ir DUK | Atvykimas/išvykimas, atšaukimas, gyvūnai, užstatas, tylos valandos; santrauka prie formos | conditions.json | @conditions |
 | LT / EN | /en/ veidrodis iš tų pačių šablonų, hreflang, perjungiklis išlaiko URL parametrus | i18n JSON | @i18n |
 | Kaip atvykti | Atstumai, maršrutas, žemėlapis įkeliamas paspaudus | – | @directions |
 | Navigation, a11y | Meniu, mobilus meniu, skip link | – | @navigation @a11y |
-Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, užimtumo kalendorius, artimiausi laisvi savaitgaliai, plano/sąrašo perjungiklis, dinaminis palyginimas, sessionStorage (žr. Decisions log).
+Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, artimiausi laisvi savaitgaliai, plano/sąrašo perjungiklis, palyginimo lentelė, sessionStorage (žr. Decisions log).
 
 ## Adaptacija realiam verslui
 - **Statinė svetainė (be serverio):** turinys, kainos, sąlygos – JSON (redaguojame mes arba Decap CMS); skaičiuoklė; planas; LT/EN; formos per Formspree / Netlify Forms; žemėlapis paspaudus.
@@ -52,7 +53,7 @@ Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, užimtumo 
 - **Mintis:** architektūros ir kelionių žurnalo numeris apie vieną vietą – teritorijos planas yra numerio turinys, kiekvienas namelis – atskiras straipsnis.
 - **Signature:** gyvas architektūrinis planas iš viršaus; laisvi nameliai „užsidega“ kaip langai sutemus. Klausimas: „Kuris namelis laisvas mūsų datomis, kur stovi ir kiek kainuos iš viso?“
 - **Registry skirtumai:** šviesus hero, tekstas virš foto (ne ant jos); Spectral + Instrument Sans (nauja pora); vėsi rūko/ežero paletė; struktūra „turinys → straipsniai“; jokių numeruotų etikečių. Persidengimas: plati foto juosta (kaip VETORA), bet be linijos ir sans H1.
-- **Hero:** antraštė Spectral Light 2 eilutėmis → paieškos juosta (datos, svečiai, „Rodyti laisvus namelius“) → panoraminė ežero nuotrauka (desktop 21:9, mobile 4:5), juosta užeina ant foto viršaus.
+- **Hero:** žurnalo viršelis – didelė Spectral antraštė (8 kol.) + trumpas tekstas ir vienas santūrus mygtukas „Pasirinkti datas“ (4 kol.) → panoraminė nuotrauka per visą plotį (desktop 21:9, mobile 4:5, ≤62svh). Paieškos forma – plano sekcijoje, šalia rezultato.
 - **Struktūra:** 12 kolonų žurnalo tinklelis; namelių sąrašas – skirtingo mastelio atvartai, ne kortelių tinklelis.
 
 ## Tokens (kontrastas patikrintas)
@@ -89,11 +90,13 @@ Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, užimtumo 
 | Suma perskaičiuojama | feedback | datos/paslaugos | CSS/WAAPI ≤250 ms | iškart |
 Jokių sekcijų reveal, scroll hijacking, laukimo, dekoratyvių ciklų.
 
-## Pages (LT + /en/, generuojama iš šablonų + JSON = 16 puslapių)
-1. **Pradžia:** hero + paieška → planas + kortelė → nameliai (atvartai) + palyginimo lentelė → vieta → pirtis, kubilas, valtis (su kainomis) → „Gera žinoti“ + sąlygų santrauka → poraštė.
-2. **Namelis ×5** (/nameliai/rukas, silas, krantas, liepa, toluma).
-3. **Prieš atvykstant:** kelias, sąlygos, DUK.
-4. **Užklausa:** santrauka su suma, forma (rezervacija / dovanų kuponas), „kas bus toliau“.
+## Pages (LT + /en/, generuojama iš šablonų + JSON = 20 puslapių)
+1. **Pradžia (trumpa):** hero → planas su paieška ir kortele → namelių turinys (5 eilutės) → poilsio anonsas → „Gera žinoti“.
+2. **Nameliai** (/nameliai/, /en/cabins/): individualios kompozicijos – Rūkas (daug oro, vertikali foto), Šilas (vertikali + detalė), Krantas (per visą plotį), Liepa (dvi foto, tekstas po jomis), Toluma (didžiausia foto).
+3. **Poilsis** (/poilsis, /en/stay): pirtis, kubilas, valtis – kiekviena sava kompozicija; metų laikai; vieta.
+4. **Namelis ×5** – architektūrinis straipsnis: viršelis → įžanga → 6 faktai → foto pora (terasa + langas) → tik šiame namelyje → interjeras → brėžiniai → foto pora su poslinkiu → gera žinoti; šone kaina + kalendorius.
+5. **Prieš atvykstant:** kelias, sąlygos, DUK.
+6. **Užklausa:** santrauka su suma, forma (rezervacija / dovanų kuponas), „kas bus toliau“.
 Kainos – prie namelių; patogumai „visuose nameliuose“ – vieną kartą pradžioje ir sąlygose.
 
 ## Nameliai [DEMO]
@@ -120,4 +123,5 @@ Kainodara [DEMO]: kiekviena naktis = bazė + 20 € (penkt./šešt. naktis) + 20
 - 2026-12-01 – Be atskirų eskizų etapo: dizainas iškart kode, peržiūra per gate ekrano kopijas; qa-reviewer – tik kartą prieš paleidimą.
 - 2026-12-01 – Infrastruktūra iš website-starter (be .git, node_modules).
 - 2026-12-01 – Kūrimas: datų pasirinkimas – naršyklės datos laukai (ne atskiras kalendorius, pagal auditą); užimtumas tikrinamas plane, kortelėje, namelio kainos bloke ir formoje. Šriftai savo serveryje (@fontsource), be Google Fonts.
+- 2026-12-01 – Vizualinė peržiūra: hero kaip žurnalo viršelis (paieška perkelta prie plano); planas perpieštas kaip architektūrinė iliustracija (medžių lajos su šešėliais, kalvos horizontalės, krantas su gyliais, namelių formos pagal FOTO-UZDUOTIS.md); trumpesnė pradžia; naujas katalogas ir poilsio puslapis; palyginimo lentelė pašalinta; namelio puslapis – straipsnis; grąžintas paprastas užimtumo kalendorius (vartotojo sprendimas).
 - 2026-12-01 – Nuotraukas generuoja vartotojas per ChatGPT pagal FOTO-UZDUOTIS.md (35 failai į img/src/), žymima [DEMO, vizualizacija]; licencijuotų serijų paieška – tik atsarginis variantas. Namelių architektūra plane ir brėžiniuose – pagal FOTO-UZDUOTIS.md aprašus.

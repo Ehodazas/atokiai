@@ -1,7 +1,7 @@
 // Svetainės tekstai LT / EN. Faktai – [DEMO].
 export const routes = {
-  lt: { home: '', cabin: s => `nameliai/${s}`, before: 'pries-atvykstant', enquiry: 'uzklausa' },
-  en: { home: 'en/', cabin: s => `en/cabins/${s}`, before: 'en/before-you-arrive', enquiry: 'en/enquiry' },
+  lt: { home: '', cabins: 'nameliai/', stay: 'poilsis', cabin: s => `nameliai/${s}`, before: 'pries-atvykstant', enquiry: 'uzklausa' },
+  en: { home: 'en/', cabins: 'en/cabins/', stay: 'en/stay', cabin: s => `en/cabins/${s}`, before: 'en/before-you-arrive', enquiry: 'en/enquiry' },
 };
 
 const dirs = {
@@ -15,7 +15,7 @@ export const t = {
     dirs: dirs.lt,
     demo: '[DEMO] Demonstracinė svetainė: vieta, nameliai, kainos ir užimtumas išgalvoti. Užklausos niekur nesiunčiamos.',
     skip: 'Pereiti prie turinio',
-    nav: { cabins: 'Nameliai', plan: 'Teritorija', before: 'Prieš atvykstant', enquiry: 'Užklausa', menu: 'Meniu', close: 'Uždaryti' },
+    nav: { cabins: 'Nameliai', stay: 'Poilsis', plan: 'Teritorija', before: 'Prieš atvykstant', enquiry: 'Užklausa', menu: 'Meniu', close: 'Uždaryti' },
     meta: {
       home: ['ATOKIAI – penki nameliai prie ežero', 'Penki skirtingi nameliai prie ežero Rytų Lietuvoje. Pasirinkite datas – matysite laisvus namelius ir visą kainą.'],
       before: ['Prieš atvykstant – ATOKIAI', 'Kelias, atvykimo ir išvykimo laikas, atšaukimas, augintiniai ir dažniausi klausimai.'],
@@ -24,7 +24,8 @@ export const t = {
     },
     hero: {
       h1: 'Penki nameliai prie ežero, atokiai vienas nuo kito',
-      sub: 'Rytų Lietuva, apie pusantros valandos nuo Vilniaus. Pasirinkite datas – parodysime laisvus namelius ir iš karto suskaičiuosime visą kainą.',
+      sub: 'Rytų Lietuva, apie pusantros valandos nuo Vilniaus. Pasirinkite datas – parodysime laisvus namelius ir visą kainą.',
+      cta: 'Pasirinkti datas',
       caption: 'Ežeras ankstyvą rytą, žvelgiant nuo kranto',
     },
     search: {
@@ -40,7 +41,7 @@ export const t = {
     },
     plan: {
       h2: 'Teritorija',
-      intro: 'Planas iš viršaus: ežeras šiaurėje, privažiavimas pietuose. Paspauskite namelį – matysite kainą ir ką jis turi.',
+      intro: 'Ežeras – šiaurėje, privažiavimas – pietuose. Paspauskite namelį – pamatysite kainą ir pagrindinę informaciją.',
       note: 'Iliustracija, ne mastelis',
       legendFree: 'Laisvas', legendBooked: 'Užimtas', legendUnfit: 'Netinka pagal svečius',
       resultAll: 'Rodomi visi 5 nameliai. Pasirinkite datas, kad matytumėte užimtumą.',
@@ -66,7 +67,12 @@ export const t = {
       night: 'naktis',
     },
     cabinsH: 'Nameliai',
-    cabinsIntro: 'Visi penki skirtingi: kiekvienas pastatytas savai vietai ir savam poilsiui.',
+    cabinsIntro: 'Penki skirtingi nameliai: nuo mažo porai iki didelio kompanijai.',
+    cabinsMeta: ['Nameliai – ATOKIAI', 'Penki skirtingi nameliai prie ežero: Rūkas, Šilas, Krantas, Liepa ir Toluma. Talpa, kainos ir kuo kiekvienas ypatingas.'],
+    cabinsAll: 'Visi nameliai',
+    stay: { meta: ['Poilsis – pirtis, kubilas, valtis | ATOKIAI', 'Pirtis prie ežero, kubilas, valtis ir ką veikti skirtingais metų laikais.'], h1: 'Poilsis', lead: 'Pirtis prie vandens, kubilas vakarui, valtis rytui. Ir ką veikti bet kuriuo metų laiku.', seasonsH: 'Metų laikai', seasons: [['Vasara', 'Maudynės nuo lieptų, valtis, uogos pušyne.'], ['Ruduo', 'Grybai, rūkas virš ežero, pirtis tamsoje.'], ['Žiema', 'Krosnelė, pirtis ir eketė, jei ledas tvirtas.'], ['Pavasaris', 'Paukščiai nendrėse, tuščias ežeras, ilgi vakarai.']], more: 'Apie poilsį' },
+    cal: { h: 'Užimtumas', prev: 'Ankstesnis mėnuo', next: 'Kitas mėnuo', booked: 'užimta', free: 'laisva', hint: 'Pasirinkite atvykimo, tada išvykimo dieną.', legendBooked: 'Užimta', legendSel: 'Jūsų datos' },
+    facts: 'Trumpai',
     specs: { cap: 'Talpa', area: 'Plotas', bedrooms: 'Miegamieji', beds: 'Lovos', toWater: 'Iki vandens', toNeighbour: 'Iki artimiausio namelio', terrace: 'Terasa', material: 'Medžiagos', pets: 'Augintiniai', sauna: 'Pirtis' },
     yes: 'Taip', no: 'Ne', own: 'Sava', shared: 'Bendra (užsakoma)',
     compare: {
@@ -82,7 +88,7 @@ export const t = {
       h: 'Pirtis, kubilas, valtis',
       items: [
         ['Pirtis prie ežero', 'Malkinė pirtis su lieptu. Užsakoma 3 valandoms – tuo metu ji tik jūsų.', '60 €'],
-        ['Kubilas', 'Medinis kubilas prie pirties. Užkuriame iki jūsų atvykimo prie jo.', '70 € / vakaras'],
+        ['Kubilas', 'Medinis kubilas prie pirties. Užkuriame iš anksto, kad vakare būtų karštas.', '70 € / vakaras'],
         ['Valtis', 'Irklinė valtis prie bendro liepto. Krantas turi savo valtį.', 'Įskaičiuota'],
       ],
     },
@@ -168,7 +174,7 @@ export const t = {
     dirs: dirs.en,
     demo: '[DEMO] Demo website: the place, cabins, prices and availability are fictional. Enquiries are not sent anywhere.',
     skip: 'Skip to content',
-    nav: { cabins: 'Cabins', plan: 'Site plan', before: 'Before you arrive', enquiry: 'Enquiry', menu: 'Menu', close: 'Close' },
+    nav: { cabins: 'Cabins', stay: 'Your stay', plan: 'Site plan', before: 'Before you arrive', enquiry: 'Enquiry', menu: 'Menu', close: 'Close' },
     meta: {
       home: ['ATOKIAI – five cabins by a lake in Lithuania', 'Five different cabins by a lake in Eastern Lithuania. Pick your dates to see which are free and the full price.'],
       before: ['Before you arrive – ATOKIAI', 'Directions, check-in and check-out, cancellation, pets and frequent questions.'],
@@ -177,7 +183,8 @@ export const t = {
     },
     hero: {
       h1: 'Five cabins by a lake, set well apart',
-      sub: 'Eastern Lithuania, about an hour and a half from Vilnius. Pick your dates – we will show which cabins are free and the full price.',
+      sub: 'Eastern Lithuania, about an hour and a half from Vilnius. Pick your dates and we will show which cabins are free and the full price.',
+      cta: 'Choose dates',
       caption: 'The lake in the early morning, seen from the shore',
     },
     search: {
@@ -193,7 +200,7 @@ export const t = {
     },
     plan: {
       h2: 'Site plan',
-      intro: 'A plan from above: the lake to the north, the drive to the south. Tap a cabin to see its price and what it offers.',
+      intro: 'The lake is to the north, the drive to the south. Tap a cabin to see its price and the essentials.',
       note: 'Illustration, not to scale',
       legendFree: 'Available', legendBooked: 'Booked', legendUnfit: 'Not suitable for your group',
       resultAll: 'Showing all 5 cabins. Pick dates to see availability.',
@@ -219,7 +226,12 @@ export const t = {
       night: 'night',
     },
     cabinsH: 'Cabins',
-    cabinsIntro: 'All five are different: each was built for its own spot and its own kind of stay.',
+    cabinsIntro: 'Five different cabins, from a small one for two to a large one for a group.',
+    cabinsMeta: ['Cabins – ATOKIAI', 'Five different lakeside cabins: Rūkas, Šilas, Krantas, Liepa and Toluma. Capacity, prices and what makes each one special.'],
+    cabinsAll: 'All cabins',
+    stay: { meta: ['Your stay – sauna, hot tub, boat | ATOKIAI', 'A lakeside sauna, hot tub, rowing boat and what to do in every season.'], h1: 'Your stay', lead: 'A sauna by the water, a hot tub for the evening, a boat for the morning. And what to do in any season.', seasonsH: 'Seasons', seasons: [['Summer', 'Swimming from the jetties, the boat, berries in the pines.'], ['Autumn', 'Mushrooms, mist over the lake, the sauna after dark.'], ['Winter', 'The wood stove, the sauna and an ice hole when the ice is safe.'], ['Spring', 'Birds in the reeds, an empty lake, long evenings.']], more: 'About your stay' },
+    cal: { h: 'Availability', prev: 'Previous month', next: 'Next month', booked: 'booked', free: 'available', hint: 'Choose your check-in day, then your check-out day.', legendBooked: 'Booked', legendSel: 'Your dates' },
+    facts: 'At a glance',
     specs: { cap: 'Sleeps', area: 'Floor area', bedrooms: 'Bedrooms', beds: 'Beds', toWater: 'To the water', toNeighbour: 'To the nearest cabin', terrace: 'Terrace', material: 'Materials', pets: 'Pets', sauna: 'Sauna' },
     yes: 'Yes', no: 'No', own: 'Private', shared: 'Shared (book separately)',
     compare: {
@@ -235,7 +247,7 @@ export const t = {
       h: 'Sauna, hot tub, boat',
       items: [
         ['Lakeside sauna', 'A wood-fired sauna with a jetty. Booked for 3 hours – it is yours alone during that time.', '€60'],
-        ['Hot tub', 'A wooden hot tub by the sauna. We heat it before you arrive.', '€70 / evening'],
+        ['Hot tub', 'A wooden hot tub by the sauna. We heat it in advance so it is hot by the evening.', '€70 / evening'],
         ['Boat', 'A rowing boat at the shared jetty. Krantas has its own.', 'Included'],
       ],
     },

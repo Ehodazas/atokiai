@@ -12,91 +12,141 @@ const imgs = existsSync('img/images.json') ? JSON.parse(readFileSync('img/images
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const href = p => BASE + p;
 const route = (lang, key, slug) => { const r = routes[lang][key]; return typeof r === 'function' ? r(slug) : r; };
+const link = (lang, key, slug) => href(route(lang, key, slug));
 const eur = (n, lang) => lang === 'lt' ? `${n} €` : `€${n}`;
-const minPrice = c => c.base;
 const exampleWeekend = c => 2 * (c.base + pricing.weekendSurcharge) + pricing.cleaning;
+const shot = (c, i) => `${c.slug}-0${i + 1}-${shotNames[i]}`;
 
 // ---------- Images ----------
-function srcset(stem, fmt) { const e = imgs[stem]; return e ? e.variants.filter(v => v.format === fmt).map(v => `${BASE}${v.file} ${v.width}w`).join(', ') : ''; }
-function dims(stem) { const o = imgs[stem]?.original; return o ? [o.width, o.height] : [1200, 800]; }
-function fallback(stem) { const v = imgs[stem]?.variants.filter(x => x.format === 'webp'); return v?.length ? BASE + (v.find(x => x.width >= 800) || v.at(-1)).file : ''; }
+const srcset = (stem, fmt) => (imgs[stem]?.variants || []).filter(v => v.format === fmt).map(v => `${BASE}${v.file} ${v.width}w`).join(', ');
+const dims = stem => { const o = imgs[stem]?.original; return o ? [o.width, o.height] : [1200, 800]; };
+const fallback = stem => { const v = (imgs[stem]?.variants || []).filter(x => x.format === 'webp'); return v.length ? BASE + (v.find(x => x.width >= 800) || v.at(-1)).file : ''; };
 function pic(stem, { alt, sizes = '100vw', eager = false, priority = false, cls = '' }) {
   const [w, h] = dims(stem);
   return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${srcset(stem, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${srcset(stem, 'webp')}" sizes="${sizes}"><img src="${fallback(stem)}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? '' : 'loading="lazy" '}decoding="async"${priority ? ' fetchpriority="high"' : ''}></picture>`;
 }
+const fig = (stem, alt, { sizes, cls = '', caption = true, eager, priority } = {}) =>
+  `<figure class="${cls}">${pic(stem, { alt, sizes, eager, priority })}${caption ? `<figcaption class="caption">${alt}</figcaption>` : ''}</figure>`;
 function heroPic(alt) {
   const [mw, mh] = dims('hero-ezeras-siaura'), [dw, dh] = dims('hero-ezeras-plati');
-  return `<picture class="hero-photo__pic">
+  return `<picture class="hero__pic">
     <source media="(min-width: 768px)" type="image/avif" srcset="${srcset('hero-ezeras-plati', 'avif')}" sizes="100vw" width="${dw}" height="${dh}">
     <source media="(min-width: 768px)" type="image/webp" srcset="${srcset('hero-ezeras-plati', 'webp')}" sizes="100vw" width="${dw}" height="${dh}">
     <source type="image/avif" srcset="${srcset('hero-ezeras-siaura', 'avif')}" sizes="100vw">
     <source type="image/webp" srcset="${srcset('hero-ezeras-siaura', 'webp')}" sizes="100vw">
     <img src="${fallback('hero-ezeras-siaura')}" alt="${esc(alt)}" width="${mw}" height="${mh}" decoding="async" fetchpriority="high"></picture>`;
 }
-const shot = (c, i) => `${c.slug}-0${i + 1}-${shotNames[i]}`;
 
-// ---------- Site plan SVG ----------
-const ROOF = { rukas: '#2E3538', silas: '#8C8478', krantas: '#4A5254', liepa: '#8E5B45', toluma: '#262C2F' };
-const ROT = { rukas: 0, silas: -12, krantas: 90, liepa: 0, toluma: 18 };
-const M = 4.2; // plano vienetai metrui (iliustracija)
-const pos = c => [c.label.x * 4, c.label.y * 5.6];
+// ---------- Site plan: architectural illustration (viewBox 400 × 560, north up) ----------
+const rng = (seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; });
+const inPoly = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+const segDist = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay; const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - k * dx, y - ay - k * dy); };
+const C = Object.fromEntries(cabins.map(c => [c.slug, [c.label.x * 4, c.label.y * 5.6]]));
+const PATHS = [
+  [[200, 512], [196, 452], [190, 400], [188, 368]],
+  [[193, 430], [140, 412], [96, 346], [72, 322]],
+  [[192, 410], [252, 372], [298, 304], [314, 262]],
+  [[188, 372], [172, 300], [152, 226], [144, 170]],
+  [[152, 226], [104, 190], [66, 162]],
+  [[172, 300], [206, 236], [234, 156]],
+];
+const KEEP = [...Object.entries(C).map(([s, [x, y]]) => [x, y, s === 'toluma' ? 52 : s === 'liepa' ? 34 : 30]), [138, 150, 24], [232, 318, 24], [352, 270, 16], [200, 512, 30]];
+const LAKE = 'M0 0H400V110C372 124 340 104 302 116C266 128 252 140 222 138C190 136 160 122 128 128C96 134 70 148 40 142C22 138 10 130 0 128Z';
+const PINES = [[0, 168], [52, 168], [104, 186], [126, 234], [118, 300], [110, 360], [126, 420], [116, 482], [84, 522], [62, 560], [0, 560]];
+const BIRCH = [[282, 150], [336, 140], [400, 146], [400, 440], [362, 432], [340, 396], [318, 352], [300, 300], [290, 248], [278, 196]];
+const MEADOW = [[150, 262], [190, 246], [244, 256], [266, 290], [268, 352], [246, 396], [200, 418], [160, 400], [142, 350], [140, 300]];
 
-function cabinShape(c) {
-  const [cx, cy] = pos(c); const [wm, lm] = c.size; const w = wm * M, l = lm * M;
-  const tr = `translate(${cx} ${cy}) rotate(${ROT[c.slug]})`;
-  let roof;
-  if (c.slug === 'liepa') {
-    const s = 4 * M;
-    roof = `<rect x="${-s - 1}" y="${-l / 2}" width="${s}" height="${l}" fill="${ROOF.liepa}"/><rect x="1" y="${-l / 2}" width="${s}" height="${l}" fill="${ROOF.liepa}"/>
-      <line x1="${-s / 2 - 1}" y1="${-l / 2}" x2="${-s / 2 - 1}" y2="${l / 2}" class="ridge"/><line x1="${s / 2 + 1}" y1="${-l / 2}" x2="${s / 2 + 1}" y2="${l / 2}" class="ridge"/>`;
-  } else if (c.slug === 'silas') {
-    roof = `<rect x="${-w / 2}" y="${-l / 2}" width="${w}" height="${l}" fill="${ROOF.silas}"/>` + [0.25, 0.5, 0.75].map(f => `<line x1="${-w / 2}" y1="${-l / 2 + l * f}" x2="${w / 2}" y2="${-l / 2 + l * f}" class="ridge ridge--thin"/>`).join('');
-  } else {
-    roof = `<rect x="${-w / 2}" y="${-l / 2}" width="${w}" height="${l}" fill="${ROOF[c.slug]}"/><line x1="0" y1="${-l / 2}" x2="0" y2="${l / 2}" class="ridge"/>`;
+function scatter(poly, n, rmin, rmax, seed) {
+  const r = rng(seed); const out = []; let tries = 0;
+  while (out.length < n && tries++ < n * 40) {
+    const x = r() * 400, y = r() * 560, rad = rmin + r() * (rmax - rmin);
+    if (!inPoly(x, y, poly)) continue;
+    if (KEEP.some(([kx, ky, kr]) => Math.hypot(x - kx, y - ky) < kr + rad)) continue;
+    if (PATHS.some(p => p.slice(1).some((b, i) => segDist(x, y, p[i], b) < rad + 3))) continue;
+    if (out.some(([ox, oy, or]) => Math.hypot(x - ox, y - oy) < (or + rad) * 0.78)) continue;
+    out.push([x, y, rad]);
   }
-  const bw = c.slug === 'liepa' ? 8 * M + 2 : w;
-  const win = `<rect class="win" x="${-Math.min(bw, 14) / 2}" y="${-l / 2 - 3}" width="${Math.min(bw, 14)}" height="4" rx="1"/>`;
-  const extra = c.slug === 'krantas' ? `<rect x="${-w / 2 - 22}" y="-3" width="22" height="6" class="jetty"/><ellipse cx="${-w / 2 - 14}" cy="10" rx="9" ry="3.5" class="boat"/>`
-    : c.slug === 'toluma' ? `<rect x="${w / 2 + 14}" y="${l / 2 - 14}" width="13" height="13" fill="${ROOF.toluma}"/><line x1="${w / 2 + 20.5}" y1="${l / 2 - 14}" x2="${w / 2 + 20.5}" y2="${l / 2 - 1}" class="ridge"/>` : '';
-  return `<g class="cabin" id="plan-${c.slug}" data-cabin="${c.slug}" transform="${tr}">
-    <rect class="ring" x="${-bw / 2 - 7}" y="${-l / 2 - 9}" width="${bw + 14}" height="${l + 16}" rx="6"/>
-    <rect class="shadow" x="${-bw / 2 + 4}" y="${-l / 2 + 5}" width="${bw}" height="${l}"/>${extra}${roof}${win}</g>`;
+  return out;
+}
+const f1 = n => Math.round(n * 10) / 10;
+const trees = (list, cls) => list.map(([x, y, r]) => `<circle cx="${f1(x + r * .35)}" cy="${f1(y + r * .45)}" r="${f1(r)}" class="tshadow"/>`).join('') + list.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="${cls}"/>`).join('');
+const PINE_T = scatter(PINES, 150, 3.4, 6, 7), BIRCH_T = scatter(BIRCH, 70, 5, 9, 11);
+const EDGE_T = scatter([[120, 440], [180, 470], [260, 450], [300, 420], [250, 410], [180, 430]], 12, 4, 7, 5)
+  .concat(scatter([[200, 160], [270, 168], [282, 210], [240, 220]], 6, 4, 7, 3));
+const reeds = (() => { const r = rng(21); let s = ''; for (let i = 0; i < 34; i++) { const x = 8 + r() * 112, y = 130 + r() * 20 + (x < 40 ? -4 : 0); if (Math.hypot(x - C.rukas[0], y - C.rukas[1]) < 18) continue; s += `<path d="M${f1(x)} ${f1(y)}l-2 -7M${f1(x)} ${f1(y)}l0 -8M${f1(x)} ${f1(y)}l2 -7"/>`; } return s; })();
+const grass = (() => { const r = rng(4); let s = ''; for (let i = 0; i < 90; i++) { const x = 140 + r() * 130, y = 246 + r() * 172; if (!inPoly(x, y, MEADOW) || KEEP.some(([kx, ky, kr]) => Math.hypot(x - kx, y - ky) < kr)) continue; s += `M${f1(x)} ${f1(y)}l1.5 -3`; } return s; })();
+const poly = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + 'Z';
+const line = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
+
+const M = 4.2;
+const ROOF = { rukas: '#2F3639', silas: '#9A938A', krantas: '#4B5355', liepa: '#93604A', toluma: '#272D30' };
+const ROT = { rukas: 0, silas: -12, krantas: 90, liepa: 0, toluma: 18 };
+function cabinShape(c) {
+  const [cx, cy] = C[c.slug]; const w = c.size[0] * M, l = c.size[1] * M;
+  const ridge = (x1, y1, x2, y2) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="ridge"/>`;
+  const box = (x, y, bw, bh, fill) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(bw)}" height="${f1(bh)}" fill="${fill}"/>`;
+  let body = '', under = '', win = '', ringBox = [-w / 2, -l / 2, w, l];
+  if (c.slug === 'rukas') { // steep gable, gable end to the lake, low deck
+    under = box(-w / 2 - 1, -l / 2 - 7, w + 2, 7, 'var(--deck)');
+    body = box(-w / 2, -l / 2, w, l, ROOF.rukas) + ridge(0, -l / 2, 0, l / 2);
+    win = `<rect class="win" x="${-w / 2 + 3}" y="${-l / 2 - 1.5}" width="${w - 6}" height="3"/>`;
+  } else if (c.slug === 'silas') { // shed roof, covered terrace to the west
+    under = box(-w / 2 - 7, -l / 2 + 3, 7, l - 6, 'var(--deck)');
+    body = box(-w / 2, -l / 2, w, l, ROOF.silas) + [1, 2, 3, 4].map(k => `<line x1="${f1(-w / 2 + k * w / 5)}" y1="${-l / 2}" x2="${f1(-w / 2 + k * w / 5)}" y2="${l / 2}" class="ridge ridge--seam"/>`).join('');
+    win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 4}" width="3" height="${l - 8}"/>`;
+  } else if (c.slug === 'krantas') { // long low gable on the waterline, deck + jetty + boat (local west = north after rotation)
+    under = box(-w / 2 - 9, -l / 2 + 2, 9, l - 4, 'var(--deck)') + box(-w / 2 - 34, l / 2 - 10, 26, 5, 'var(--deck)') + `<path d="M${-w / 2 - 30} ${l / 2 - 2}q6 5 14 0q-6 -5 -14 0z" class="boat"/>`;
+    body = box(-w / 2, -l / 2, w, l, ROOF.krantas) + ridge(0, -l / 2, 0, l / 2);
+    win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 6}" width="3" height="${l - 12}"/>`;
+  } else if (c.slug === 'liepa') { // two equal gables, link, terrace to the south
+    const s = 4 * M, h = 6 * M; ringBox = [-s - 2, -h / 2, 2 * s + 4, h];
+    under = box(-s, h / 2, 2 * s, 6, 'var(--deck)');
+    body = box(-s - 2, -h / 2, s, h, ROOF.liepa) + box(2, -h / 2, s, h, ROOF.liepa) + box(-2, -h / 4, 4, h / 2, '#7C5040') + ridge(-s / 2 - 2, -h / 2, -s / 2 - 2, h / 2) + ridge(s / 2 + 2, -h / 2, s / 2 + 2, h / 2);
+    win = `<rect class="win" x="${-s + 2}" y="${h / 2 - 1.5}" width="${2 * s - 4}" height="3"/>`;
+  } else if (c.slug === 'toluma') { // long barn on the hill + own log sauna
+    body = box(-w / 2, -l / 2, w, l, ROOF.toluma) + ridge(0, -l / 2, 0, l / 2);
+    under = `<g transform="translate(${w / 2 + 16} ${l / 2 - 12})"><rect x="-6" y="-6" width="12" height="12" class="sauna"/><line x1="0" y1="-6" x2="0" y2="6" class="ridge"/></g>`;
+    win = `<rect class="win" x="${-w / 2 + 4}" y="${-l / 2 - 1.5}" width="${w - 8}" height="3"/>`;
+  }
+  const [rx, ry, rw, rh] = ringBox;
+  return `<g class="cabin" id="plan-${c.slug}" data-cabin="${c.slug}" transform="translate(${cx} ${cy}) rotate(${ROT[c.slug]})">
+    <rect class="ring" x="${f1(rx - 8)}" y="${f1(ry - 10)}" width="${f1(rw + 16)}" height="${f1(rh + 20)}" rx="3"/>
+    <rect class="bshadow" x="${f1(rx + 3)}" y="${f1(ry + 4)}" width="${f1(rw)}" height="${f1(rh)}"/>${under}${body}${win}</g>`;
 }
 
-function planSVG(lang, highlight = null) {
-  const s = t[lang].plan;
-  const lake = 'M0 0H400V108C372 124 340 100 300 114C262 128 226 142 186 128C146 114 112 142 72 136C42 132 20 116 0 120Z';
-  const reeds = Array.from({ length: 26 }, (_, i) => { const x = 18 + i * 4.2 + (i % 3) * 2; const y = 118 + (i % 5) * 4; return `<line x1="${x}" y1="${y}" x2="${x + (i % 2 ? 1.5 : -1.5)}" y2="${y + 9}"/>`; }).join('');
-  return `<svg class="plan__svg" viewBox="0 0 400 560" ${highlight ? 'aria-hidden="true"' : `role="img" aria-label="${esc(s.intro)}"`} focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <pattern id="pines${highlight ? '-m' : ''}" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="4.5" class="tree"/></pattern>
-    <pattern id="birch${highlight ? '-m' : ''}" width="20" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="5" class="tree tree--soft"/><circle cx="15" cy="14" r="3.5" class="tree tree--soft"/></pattern>
-    <pattern id="meadow${highlight ? '-m' : ''}" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M2 9l2-4M7 11l2-4" class="grass"/></pattern>
-  </defs>
+function planSVG(lang, mini = null) {
+  const s = t[lang].plan; const sfx = mini ? '-m' : '';
+  const svg = `<svg class="plan__svg" viewBox="0 0 400 560" ${mini ? 'aria-hidden="true"' : `role="img" aria-label="${esc(s.intro)}"`} focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="clip${sfx}"><rect width="400" height="560"/></clipPath></defs>
+  <g clip-path="url(#clip${sfx})">
   <rect width="400" height="560" class="land"/>
-  <path d="M0 176C40 170 92 188 118 214C140 238 128 280 118 330C110 380 132 430 120 470C112 500 80 520 70 560H0Z" fill="url(#pines${highlight ? '-m' : ''})"/>
-  <path d="M286 150C318 140 360 146 400 150V420C372 428 352 410 344 380C336 350 310 330 300 300C290 270 300 240 286 210C276 186 268 162 286 150Z" fill="url(#birch${highlight ? '-m' : ''})"/>
-  <path d="M150 260C186 246 240 252 262 280C282 306 270 360 248 392C226 420 170 424 150 396C130 368 124 290 150 260Z" fill="url(#meadow${highlight ? '-m' : ''})"/>
-  <path d="${lake}" class="lake"/>
-  <path d="M0 60C80 72 140 44 220 60C290 74 340 52 400 62" class="contour"/><path d="M0 28C90 38 170 18 250 30C320 40 360 24 400 30" class="contour"/>
+  <path d="${poly(MEADOW)}" class="meadow"/><path d="${grass}" class="grass"/>
+  <g class="hill"><ellipse cx="322" cy="236" rx="58" ry="74" transform="rotate(18 322 236)"/><ellipse cx="322" cy="236" rx="76" ry="94" transform="rotate(18 322 236)"/><ellipse cx="320" cy="238" rx="96" ry="116" transform="rotate(18 320 238)"/></g>
+  <path d="M195 560L195 526M205 560L205 526" class="road-edge"/><rect x="195" y="520" width="10" height="40" class="road"/>
+  <g class="parking"><rect x="172" y="498" width="56" height="28" rx="2"/><path d="M186 498v10M200 498v10M214 498v10"/></g>
+  ${PATHS.map(p => `<path d="${line(p)}" class="path"/>`).join('')}
+  <path d="${LAKE}" class="lake"/>
+  <path d="${LAKE}" class="bank" transform="translate(0 -4)"/>
+  <path d="M0 84C70 96 140 74 220 86C290 96 344 80 400 86" class="depth"/><path d="M0 52C90 62 170 42 250 52C320 60 362 46 400 50" class="depth"/><path d="M0 22C100 30 180 14 260 22C330 28 370 18 400 20" class="depth"/>
   <g class="reeds">${reeds}</g>
-  <path d="M200 560V520" class="road"/><rect x="176" y="500" width="48" height="26" rx="2" class="parking"/>
-  <path d="M200 500C198 450 190 420 188 380M190 430C140 420 96 360 72 330M194 400C230 380 290 330 312 290M188 380C170 300 150 230 146 160M160 250C120 220 80 170 62 140M175 280C200 220 230 170 238 140" class="path"/>
-  <circle cx="232" cy="318" r="20" class="linden"/><circle cx="232" cy="318" r="9" class="linden linden--in"/>
-  <g transform="translate(138 150)"><rect x="-8" y="-8" width="16" height="16" fill="#3E3A35"/><rect x="-3" y="-30" width="6" height="22" class="jetty"/><circle cx="16" cy="4" r="6" class="tub"/></g>
+  <g class="pines">${trees(PINE_T, 'pine')}</g>
+  <g class="birches">${trees(BIRCH_T.concat(EDGE_T), 'birch')}</g>
+  <circle cx="236" cy="322" r="21" class="tshadow"/><circle cx="232" cy="318" r="20" class="linden"/><circle cx="232" cy="318" r="12" class="linden-in"/>
+  <g transform="translate(138 150)"><rect x="-3" y="-36" width="6" height="28" class="deck"/><rect x="-8" y="-8" width="16" height="16" class="sauna"/><line x1="0" y1="-8" x2="0" y2="8" class="ridge"/><circle cx="17" cy="5" r="6" class="tub"/></g>
   ${cabins.map(cabinShape).join('')}
-  <text x="200" y="545" class="plan__txt" text-anchor="middle">${esc(s.parking)}</text>
-  <text x="164" y="158" class="plan__txt">${esc(s.shared)}</text>
-  <g transform="translate(376 506)" class="compass"><path d="M0 -14L6 6L0 2L-6 6Z"/><text y="22" text-anchor="middle" class="plan__txt">${s.north}</text></g>
-</svg>`.replace(highlight ? `id="plan-${highlight}"` : '\u0000', `id="mini-${highlight}" data-hl="1"`);
+  <text x="200" y="546" class="plan__txt" text-anchor="middle">${esc(s.parking)}</text>
+  <text x="146" y="178" class="plan__txt" text-anchor="middle">${esc(s.shared)}</text>
+  <g transform="translate(374 512)" class="compass"><circle r="11" class="compass__ring"/><path d="M0 -9L4 4L0 1L-4 4Z"/><text y="24" text-anchor="middle" class="plan__txt">${s.north}</text></g>
+  </g></svg>`;
+  return mini ? svg.replace(`id="plan-${mini}"`, `id="mini-${mini}" data-hl="1"`).replace(/id="plan-/g, 'id="mp-') : svg;
 }
 
 // ---------- Floor plan ----------
 function floorSVG(c, lang) {
-  const k = 26; const maxX = Math.max(...c.rooms.map(r => r[0] + r[2])), maxY = Math.max(...c.rooms.map(r => r[1] + r[3]));
+  const k = 22; const maxX = Math.max(...c.rooms.map(r => r[0] + r[2])), maxY = Math.max(...c.rooms.map(r => r[1] + r[3]));
   const names = t[lang].cabinPage.rooms;
-  return `<svg class="floor" viewBox="-6 -6 ${maxX * k + 12} ${maxY * k + 12}" role="img" aria-label="${esc(t[lang].cabinPage.floor + ': ' + c.rooms.map(r => names[r[4]]).join(', '))}" xmlns="http://www.w3.org/2000/svg">
-  ${c.rooms.map(([x, y, w, h, n]) => `<rect x="${x * k}" y="${y * k}" width="${w * k}" height="${h * k}" class="room"/><text x="${(x + w / 2) * k}" y="${(y + h / 2) * k + 4}" text-anchor="middle" class="room__txt">${esc(names[n])}</text>`).join('')}
+  return `<svg class="floor" viewBox="-8 -8 ${maxX * k + 16} ${maxY * k + 16}" role="img" aria-label="${esc(t[lang].cabinPage.floor + ': ' + c.rooms.map(r => names[r[4]]).join(', '))}" xmlns="http://www.w3.org/2000/svg">
+  ${c.rooms.map(([x, y, w, h, n]) => `<rect x="${x * k}" y="${y * k}" width="${w * k}" height="${h * k}" class="room"/><text x="${(x + w / 2) * k}" y="${(y + h / 2) * k + 3}" text-anchor="middle" class="room__txt">${esc(names[n])}</text>`).join('')}
   <rect x="0" y="0" width="${maxX * k}" height="${maxY * k}" class="walls"/></svg>`;
 }
 
@@ -105,20 +155,15 @@ function clientData(lang) {
   const s = t[lang];
   return JSON.stringify({
     lang, locale: s.locale, base: BASE, pricing, availability,
-    routes: { enquiry: href(route(lang, 'enquiry')), cabin: Object.fromEntries(cabins.map(c => [c.slug, href(route(lang, 'cabin', c.slug))])) },
-    cabins: cabins.map(c => ({ slug: c.slug, name: c.name, cap: c.cap, base: c.base, pets: c.pets, ownSauna: c.ownSauna, kicker: c[lang].kicker })),
-    s: { search: { ...s.search, nights: undefined, guests: undefined }, plan: { ...s.plan, result: undefined, unfitCap: undefined, persons: undefined }, price: s.price, card: { ...s.card, from: undefined, example: undefined }, enquiry: s.enquiry },
-  }).replace(/</g, '\\u003c');
+    routes: { enquiry: link(lang, 'enquiry') },
+    cabins: cabins.map(c => ({ slug: c.slug, name: c.name, cap: c.cap, base: c.base, pets: c.pets, ownSauna: c.ownSauna })),
+    s: { search: s.search, plan: s.plan, price: s.price, card: s.card, enquiry: s.enquiry, cal: s.cal },
+  }, (k, v) => typeof v === 'function' ? undefined : v).replace(/</g, '\\u003c');
 }
-
-const navItems = lang => {
-  const n = t[lang].nav; const home = href(route(lang, 'home'));
-  return [[`${home}#nameliai`, n.cabins], [`${home}#teritorija`, n.plan], [href(route(lang, 'before')), n.before]];
-};
+const navItems = lang => { const n = t[lang].nav; return [[link(lang, 'cabins'), n.cabins, 'cabins'], [link(lang, 'stay'), n.stay, 'stay'], [link(lang, 'before'), n.before, 'before']]; };
 
 function layout({ lang, title, desc, body, alt, current = '' }) {
-  const s = t[lang];
-  const other = s.other; const altHref = href(alt[other]);
+  const s = t[lang]; const other = s.other;
   return `<!doctype html>
 <html lang="${s.lang}">
 <head>
@@ -141,12 +186,12 @@ function layout({ lang, title, desc, body, alt, current = '' }) {
 <p class="demo-note">${esc(s.demo)}</p>
 <header class="site-header">
   <div class="wrap site-header__in">
-    <a class="brand" href="${href(route(lang, 'home'))}">Atokiai</a>
+    <a class="brand" href="${link(lang, 'home')}">Atokiai</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-testid="nav-toggle"><span class="nav-toggle__bar" aria-hidden="true"></span><span class="nav-toggle__txt">${s.nav.menu}</span></button>
     <nav id="site-nav" class="site-nav" aria-label="${lang === 'lt' ? 'Pagrindinė navigacija' : 'Main navigation'}" data-testid="nav-menu">
-      <ul>${navItems(lang).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}
-        <li><a class="lang" href="${altHref}" hreflang="${other}" lang="${other}" data-keep data-testid="lang-switch"><span aria-hidden="true">${s.otherLabel}</span><span class="sr">${s.otherName}</span></a></li>
-        <li><a class="btn btn--small" href="${href(route(lang, 'enquiry'))}" data-keep${current === 'enquiry' ? ' aria-current="page"' : ''}>${s.nav.enquiry}</a></li>
+      <ul>${navItems(lang).map(([h, l, k]) => `<li><a href="${h}" data-keep${k === current ? ' aria-current="page"' : ''}>${l}</a></li>`).join('')}
+        <li><a class="lang" href="${href(alt[other])}" hreflang="${other}" lang="${other}" data-keep data-testid="lang-switch"><span aria-hidden="true">${s.otherLabel}</span><span class="sr">${s.otherName}</span></a></li>
+        <li><a class="btn btn--small" href="${link(lang, 'enquiry')}" data-keep${current === 'enquiry' ? ' aria-current="page"' : ''}>${s.nav.enquiry}</a></li>
       </ul>
     </nav>
   </div>
@@ -158,7 +203,7 @@ ${body}
   <div class="wrap site-footer__in">
     <p class="brand brand--footer">Atokiai</p>
     <div><h2 class="footer-h">${s.footer.contact}</h2><p><a href="tel:${s.footer.phone.replace(/\s/g, '')}">${s.footer.phone}</a><br><a href="mailto:${s.footer.email}">${s.footer.email}</a><br>${s.footer.address}</p></div>
-    <ul class="footer-nav">${navItems(lang).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="${href(route(lang, 'enquiry'))}">${s.nav.enquiry}</a></li></ul>
+    <ul class="footer-nav">${navItems(lang).map(([h, l]) => `<li><a href="${h}">${l}</a></li>`).join('')}<li><a href="${link(lang, 'enquiry')}">${s.nav.enquiry}</a></li></ul>
     <p class="footer-note">${s.footer.note}</p>
   </div>
 </footer>
@@ -166,51 +211,45 @@ ${body}
 </html>`;
 }
 
-const searchFields = (lang, { idp = 's', pet = true, compact = false } = {}) => {
+const searchFields = (lang, { idp = 's', pet = true } = {}) => {
   const s = t[lang].search;
   return `<div class="field"><label for="${idp}-in">${s.in}</label><input id="${idp}-in" name="in" type="date" data-field="in"></div>
     <div class="field"><label for="${idp}-out">${s.out}</label><input id="${idp}-out" name="out" type="date" data-field="out"></div>
     <div class="field field--num"><label for="${idp}-ad">${s.adults}</label><select id="${idp}-ad" name="ad" data-field="ad">${[1, 2, 3, 4, 5, 6].map(n => `<option${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
     <div class="field field--num"><label for="${idp}-ch">${s.children}</label><select id="${idp}-ch" name="ch" data-field="ch">${[0, 1, 2, 3, 4].map(n => `<option>${n}</option>`).join('')}</select></div>
     ${pet ? `<div class="field field--check"><input id="${idp}-pet" name="pet" type="checkbox" value="1" data-field="pet"><label for="${idp}-pet">${s.pet}</label></div>` : ''}
-    <p class="field-error" data-testid="search-error" role="alert" hidden></p>${compact ? '' : ''}`;
+    <p class="field-error" data-testid="search-error" role="alert" hidden></p>`;
 };
-
-const specRows = (c, lang) => {
-  const s = t[lang]; const sp = s.specs; const L = c[lang];
-  return [[sp.cap, s.plan.persons(c.cap)], [sp.area, `${c.area} m²`], [sp.bedrooms, c.bedrooms], [sp.beds, L.beds], [sp.toWater, `${c.toWater} m`], [sp.toNeighbour, `${c.toNeighbour} m`],
-    [sp.terrace, s.dirs[c.terrace]], [sp.material, L.material], [sp.pets, c.pets ? s.yes : s.no], [sp.sauna, c.ownSauna ? s.own : s.shared]];
-};
-
+const facts = (c, lang) => { const s = t[lang], sp = s.specs, L = c[lang];
+  return [[sp.cap, s.plan.persons(c.cap)], [sp.area, `${c.area} m²`], [sp.beds, L.beds], [sp.toWater, `${c.toWater} m`], [sp.toNeighbour, `${c.toNeighbour} m`], [sp.terrace, s.dirs[c.terrace]]]; };
 const priceTable = (c, lang) => {
   const p = t[lang].price; const w = pricing.weekendSurcharge, su = pricing.summerSurcharge;
   return `<table class="ptable"><caption>${t[lang].cabinPage.prices}</caption><thead><tr><td></td><th scope="col">${p.days[0]}</th><th scope="col">${p.days[1]}</th></tr></thead>
   <tbody><tr><th scope="row">${p.table[0]}</th><td>${eur(c.base, lang)}</td><td>${eur(c.base + w, lang)}</td></tr><tr><th scope="row">${p.table[1]}</th><td>${eur(c.base + su, lang)}</td><td>${eur(c.base + w + su, lang)}</td></tr></tbody></table>`;
 };
+const extrasChecks = (lang, c, idp) => { const p = t[lang].price;
+  return `<div class="field field--check" data-extra="sauna"${c && c.ownSauna ? ' hidden' : ''}><input id="${idp}-sauna" type="checkbox" name="sauna" value="1" data-field="sauna"><label for="${idp}-sauna">${p.sauna} <span class="muted">+${eur(pricing.extras.sauna.price, lang)}</span></label></div>
+  <div class="field field--check"><input id="${idp}-tub" type="checkbox" name="tub" value="1" data-field="tub"><label for="${idp}-tub">${p.tub} <span class="muted">+${eur(pricing.extras.tub.price, lang)}</span></label></div>`; };
+const knowBlock = lang => { const s = t[lang];
+  return `<section class="know" aria-labelledby="know-h"><div class="wrap know__grid">
+    <h2 id="know-h">${s.know.h}</h2>
+    <div><h3>${s.know.common}</h3><ul class="ticks">${s.know.commonItems.map(i => `<li>${i}</li>`).join('')}</ul></div>
+    <div><h3>${s.know.honest}</h3><ul class="ticks">${s.know.honestItems.map(i => `<li>${i}</li>`).join('')}</ul><p><a class="link" href="${link(lang, 'before')}#salygos">${s.know.more}</a></p></div>
+  </div></section>`; };
 
-const extrasChecks = (lang, c, idp) => {
-  const p = t[lang].price; const out = [];
-  out.push(`<div class="field field--check" data-extra="sauna"${c && c.ownSauna ? ' hidden' : ''}><input id="${idp}-sauna" type="checkbox" name="sauna" value="1" data-field="sauna"><label for="${idp}-sauna">${p.sauna} <span class="muted">+${eur(pricing.extras.sauna.price, lang)}</span></label></div>`);
-  out.push(`<div class="field field--check"><input id="${idp}-tub" type="checkbox" name="tub" value="1" data-field="tub"><label for="${idp}-tub">${p.tub} <span class="muted">+${eur(pricing.extras.tub.price, lang)}</span></label></div>`);
-  return out.join('');
-};
-
-// ---------- Pages ----------
+// ---------- Home ----------
 function home(lang) {
   const s = t[lang];
   const body = `
 <section class="hero" aria-labelledby="hero-h">
-  <div class="wrap hero__text">
+  <div class="wrap hero__grid">
     <h1 id="hero-h">${s.hero.h1}</h1>
-    <p class="hero__sub">${s.hero.sub}</p>
+    <div class="hero__aside">
+      <p class="hero__sub">${s.hero.sub}</p>
+      <a class="btn" href="#paieska" data-testid="primary-cta">${s.hero.cta}</a>
+    </div>
   </div>
-  <div class="wrap hero__search">
-    <form class="search" data-testid="search" data-search action="#teritorija" novalidate>
-      ${searchFields(lang, { idp: 'hs' })}
-      <button class="btn search__submit" type="submit" data-testid="primary-cta">${s.search.submit}</button>
-    </form>
-  </div>
-  <figure class="hero-photo">${heroPic(s.hero.caption)}<figcaption class="wrap caption">${s.hero.caption}</figcaption></figure>
+  <figure class="hero__fig">${heroPic(s.hero.caption)}<figcaption class="wrap caption">${s.hero.caption}</figcaption></figure>
 </section>
 
 <section id="teritorija" class="plan-sec" aria-labelledby="plan-h">
@@ -218,8 +257,13 @@ function home(lang) {
     <div class="plan-sec__head">
       <h2 id="plan-h">${s.plan.h2}</h2>
       <p>${s.plan.intro}</p>
+      <form id="paieska" class="search" data-testid="search" data-search novalidate>
+        ${searchFields(lang, { idp: 'hs' })}
+        <button class="btn search__submit" type="submit" data-testid="search-submit">${s.search.submit}</button>
+      </form>
       <p class="plan-result" data-testid="plan-result" aria-live="polite">${s.plan.resultAll}</p>
-      <p class="plan-none" data-testid="plan-none" hidden>${s.plan.noneHelp} <a href="${href(route(lang, 'enquiry'))}" data-keep>${s.nav.enquiry}</a></p>
+      <p class="plan-none" data-testid="plan-none" hidden>${s.plan.noneHelp} <a href="${link(lang, 'enquiry')}" data-keep>${s.nav.enquiry}</a></p>
+      <ul class="legend" aria-label="${lang === 'lt' ? 'Žymėjimas' : 'Legend'}"><li><span class="legend__sw legend__sw--free"></span>${s.plan.legendFree}</li><li><span class="legend__sw legend__sw--booked"></span>${s.plan.legendBooked}</li><li><span class="legend__sw legend__sw--unfit"></span>${s.plan.legendUnfit}</li></ul>
     </div>
     <div class="plan" data-testid="plan" data-state="all">
       ${planSVG(lang)}
@@ -227,7 +271,6 @@ function home(lang) {
         <span class="pin__dot" aria-hidden="true"></span><span class="pin__name">${c.name}</span><span class="pin__meta">${s.plan.persons(c.cap)}</span><span class="pin__state" data-state-text></span></button>`).join('')}
       <p class="plan__note">${s.plan.note}</p>
     </div>
-    <ul class="legend" aria-label="${lang === 'lt' ? 'Žymėjimas' : 'Legend'}"><li><span class="legend__sw legend__sw--free"></span>${s.plan.legendFree}</li><li><span class="legend__sw legend__sw--booked"></span>${s.plan.legendBooked}</li><li><span class="legend__sw legend__sw--unfit"></span>${s.plan.legendUnfit}</li></ul>
     <div id="cabin-card" class="card" role="dialog" aria-modal="false" aria-labelledby="card-name" data-testid="cabin-card" hidden>
       <button type="button" class="card__close" data-close aria-label="${s.card.close}">×</button>
       ${cabins.map(c => `<template data-card="${c.slug}">
@@ -236,8 +279,8 @@ function home(lang) {
         <h3 id="card-name" class="card__name">${c.name}</h3>
         <p class="card__facts">${s.plan.persons(c.cap)}, ${c.area} m², ${s.specs.toNeighbour.toLowerCase()} ${c.toNeighbour} m</p>
         <p class="card__state" data-card-state></p>
-        <div class="card__price" data-card-price><p><strong>${s.card.from(c.base)}</strong> ${s.card.perNight}</p><p class="muted">${s.card.example(eur(exampleWeekend(c), lang))}</p></div>
-        <div class="card__actions"><a class="btn" data-card-cta href="${href(route(lang, 'enquiry'))}?cabin=${c.slug}">${s.card.cta}</a><a class="link" data-keep href="${href(route(lang, 'cabin', c.slug))}">${s.card.more}</a></div>
+        <div class="card__price" data-card-price><p><strong>${s.card.from(c.base)}</strong> ${s.card.perNight}</p><p class="muted small">${s.card.example(eur(exampleWeekend(c), lang))}</p></div>
+        <div class="card__actions"><a class="btn" data-card-cta href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a><a class="link" data-keep href="${link(lang, 'cabin', c.slug)}">${s.card.more}</a></div>
         <p class="muted small">${s.price.reassure}</p>
       </template>`).join('')}
       <div class="card__body" data-card-body></div>
@@ -246,85 +289,87 @@ function home(lang) {
   </div>
 </section>
 
-<section id="nameliai" class="cabins" aria-labelledby="cabins-h">
-  <div class="wrap">
-    <h2 id="cabins-h">${s.cabinsH}</h2>
-    <p class="cabins__intro">${s.cabinsIntro}</p>
-  </div>
-  ${cabins.map((c, i) => `<article class="spread spread--${i % 2 ? 'r' : 'l'}${c.slug === 'toluma' ? ' spread--wide' : ''}" data-testid="spread-${c.slug}">
-    <div class="wrap spread__grid">
-      <a class="spread__media" href="${href(route(lang, 'cabin', c.slug))}" data-keep tabindex="-1" aria-hidden="true">${pic(shot(c, 0), { alt: '', sizes: '(min-width: 1024px) 58vw, 100vw' })}</a>
-      <div class="spread__text">
-        <p class="kicker">${c[lang].kicker}</p>
-        <h3 class="spread__name"><a href="${href(route(lang, 'cabin', c.slug))}" data-keep>${c.name}</a></h3>
-        <p>${c[lang].lead}</p>
-        <p class="spread__price">${s.card.from(c.base)} <span class="muted">${s.card.perNight}</span></p>
-      </div>
-    </div>
-  </article>`).join('')}
-  <div class="wrap compare" data-testid="compare">
-    <h3>${s.compare.h}</h3>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="${s.compare.caption}">
-      <table class="ctable"><caption class="sr">${s.compare.caption}</caption>
-        <thead><tr><th scope="col">${s.compare.name}</th><th scope="col">${s.specs.cap}</th><th scope="col">${s.specs.bedrooms}</th><th scope="col">${s.compare.privacy}</th><th scope="col">${s.compare.view}</th><th scope="col">${s.specs.pets}</th><th scope="col">${s.specs.sauna}</th><th scope="col">${s.compare.from}</th></tr></thead>
-        <tbody>${cabins.map(c => `<tr><th scope="row"><a href="${href(route(lang, 'cabin', c.slug))}" data-keep>${c.name}</a></th><td>${c.cap}</td><td>${c.bedrooms}</td><td>${c.toNeighbour} m</td><td>${s.compare.views[c.slug]}</td><td>${c.pets ? s.yes : s.no}</td><td>${c.ownSauna ? s.own : s.shared}</td><td>${eur(c.base, lang)}</td></tr>`).join('')}</tbody>
-      </table>
-    </div>
+<section class="index" aria-labelledby="index-h">
+  <div class="wrap index__grid">
+    <div class="index__head"><h2 id="index-h">${s.cabinsH}</h2><p>${s.cabinsIntro}</p><p><a class="link" href="${link(lang, 'cabins')}" data-keep>${s.cabinsAll}</a></p></div>
+    <ol class="index__list" data-testid="cabin-index">${cabins.map(c => `<li><a href="${link(lang, 'cabin', c.slug)}" data-keep>
+      <span class="index__name">${c.name}</span><span class="index__kicker">${c[lang].kicker}</span><span class="index__price">${s.card.from(c.base)}</span></a></li>`).join('')}</ol>
   </div>
 </section>
 
-<section class="place" aria-labelledby="place-h">
-  <div class="wrap place__grid">
-    <div class="place__text"><h2 id="place-h">${s.place.h}</h2>${s.place.p.map(p => `<p>${p}</p>`).join('')}</div>
-    <figure class="place__fig">${pic('bendri-pirtis', { alt: s.place.caption, sizes: '(min-width: 1024px) 50vw, 100vw' })}<figcaption class="caption">${s.place.caption}</figcaption></figure>
+<section class="teaser" aria-labelledby="teaser-h">
+  <div class="wrap teaser__grid">
+    ${fig('bendri-kubilas', s.extras.items[1][0], { sizes: '(min-width: 900px) 40vw, 100vw', cls: 'teaser__fig', caption: false })}
+    <div class="teaser__text"><h2 id="teaser-h">${s.extras.h}</h2><p>${s.stay.lead}</p>
+      <ul class="teaser__list">${s.extras.items.map(([h, , p]) => `<li><span>${h}</span><span class="muted">${p}</span></li>`).join('')}</ul>
+      <p><a class="link" href="${link(lang, 'stay')}" data-keep>${s.stay.more}</a></p></div>
   </div>
 </section>
-
-<section class="extras" aria-labelledby="extras-h">
-  <div class="wrap extras__grid">
-    <figure class="extras__fig">${pic('bendri-kubilas', { alt: s.extras.items[1][0], sizes: '(min-width: 1024px) 34vw, 100vw' })}</figure>
-    <div><h2 id="extras-h">${s.extras.h}</h2>
-      <dl class="extras__list">${s.extras.items.map(([h, d, p]) => `<div class="extras__item"><dt>${h}</dt><dd>${d}</dd><dd class="extras__price">${p}</dd></div>`).join('')}</dl>
-    </div>
-  </div>
-</section>
-
-<section class="know" aria-labelledby="know-h">
-  <div class="wrap know__grid">
-    <h2 id="know-h">${s.know.h}</h2>
-    <div><h3>${s.know.common}</h3><ul class="ticks">${s.know.commonItems.map(i => `<li>${i}</li>`).join('')}</ul></div>
-    <div><h3>${s.know.honest}</h3><ul class="ticks">${s.know.honestItems.map(i => `<li>${i}</li>`).join('')}</ul><p><a class="link" href="${href(route(lang, 'before'))}#salygos">${s.know.more}</a></p></div>
-  </div>
-</section>
-
-<div class="sticky-bar" data-testid="search-bar" hidden><p class="sticky-bar__sum" data-search-summary>${s.search.none}</p><a class="btn btn--small" href="#hero-h" data-testid="search-change">${s.search.change}</a></div>`;
+${knowBlock(lang)}
+<div class="sticky-bar" data-testid="search-bar" hidden><p class="sticky-bar__sum" data-search-summary>${s.search.none}</p><a class="btn btn--small" href="#paieska" data-testid="search-change">${s.search.change}</a></div>`;
   return layout({ lang, title: s.meta.home[0], desc: s.meta.home[1], body, current: 'home', alt: { lt: route('lt', 'home'), en: route('en', 'home') } });
 }
 
-function cabinPage(lang, c, i) {
+// ---------- Cabin catalogue: one composition per cabin ----------
+function catalogue(lang) {
+  const s = t[lang];
+  const meta = c => `<p class="cat__meta">${s.plan.persons(c.cap)}, ${c.area} m², ${s.card.from(c.base)} ${s.card.perNight}</p>`;
+  const text = (c, h = 'h2') => `<div class="cat__text"><p class="kicker">${c[lang].kicker}</p><${h} class="cat__name"><a href="${link(lang, 'cabin', c.slug)}" data-keep>${c.name}</a></${h}><p>${c[lang].lead}</p>${meta(c)}</div>`;
+  const P = (c, i, sizes, lcp = false) => pic(shot(c, i), { alt: c[lang].caption[i], sizes, eager: lcp, priority: lcp });
+  const [r, si, k, l, to] = cabins;
+  const body = `
+<div class="wrap cat__head"><h1>${s.nav.cabins}</h1><p class="lead">${s.cabinsIntro}</p></div>
+<article class="cat cat--rukas" data-testid="cat-rukas"><div class="wrap cat__grid">${text(r)}<div class="cat__a">${P(r, 0, '(min-width: 900px) 42vw, 100vw', true)}</div></div></article>
+<article class="cat cat--silas" data-testid="cat-silas"><div class="wrap cat__grid"><div class="cat__a">${P(si, 0, '(min-width: 900px) 40vw, 100vw')}</div>${text(si)}<div class="cat__b">${P(si, 4, '(min-width: 900px) 24vw, 60vw')}</div></div></article>
+<article class="cat cat--krantas" data-testid="cat-krantas"><div class="cat__a cat__a--bleed">${P(k, 0, '100vw')}</div><div class="wrap cat__grid">${text(k)}</div></article>
+<article class="cat cat--liepa" data-testid="cat-liepa"><div class="wrap cat__grid"><div class="cat__a">${P(l, 0, '(min-width: 900px) 50vw, 100vw')}</div><div class="cat__b">${P(l, 1, '(min-width: 900px) 30vw, 70vw')}</div>${text(l)}</div></article>
+<article class="cat cat--toluma" data-testid="cat-toluma"><div class="wrap cat__grid">${text(to)}<div class="cat__a">${P(to, 0, '(min-width: 900px) 75vw, 100vw')}</div></div></article>
+<div class="wrap cat__foot"><a class="btn btn--ghost" href="${link(lang, 'home')}#teritorija" data-keep>${s.nav.plan}</a></div>`;
+  return layout({ lang, title: s.cabinsMeta[0], desc: s.cabinsMeta[1], body, current: 'cabins', alt: { lt: route('lt', 'cabins'), en: route('en', 'cabins') } });
+}
+
+// ---------- Stay ----------
+function stayPage(lang) {
+  const s = t[lang]; const st = s.stay; const [sa, tu, bo] = s.extras.items;
+  const item = ([h, d, p]) => `<h2>${h}</h2><p>${d}</p><p class="stay__price">${p}</p>`;
+  const body = `
+<div class="wrap stay__head"><h1>${st.h1}</h1><p class="lead">${st.lead}</p></div>
+<section class="stay stay--sauna" aria-label="${sa[0]}"><div class="wrap stay__grid">${fig('bendri-pirtis', s.place.caption, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'stay__fig', eager: true, priority: true })}<div class="stay__text">${item(sa)}</div></div></section>
+<section class="stay stay--tub" aria-label="${tu[0]}"><div class="wrap stay__grid"><div class="stay__text">${item(tu)}</div>${fig('bendri-kubilas', tu[0], { sizes: '(min-width: 900px) 34vw, 100vw', cls: 'stay__fig' })}</div></section>
+<section class="stay stay--boat" aria-label="${bo[0]}"><div class="wrap stay__grid">${fig('bendri-valtis', bo[0], { sizes: '(min-width: 900px) 66vw, 100vw', cls: 'stay__fig' })}<div class="stay__text">${item(bo)}</div></div></section>
+<section class="seasons" aria-labelledby="seasons-h"><div class="wrap"><h2 id="seasons-h">${st.seasonsH}</h2>
+  <dl class="seasons__list">${st.seasons.map(([h, d]) => `<div><dt>${h}</dt><dd>${d}</dd></div>`).join('')}</dl>
+  <div class="place-text">${s.place.p.map(p => `<p>${p}</p>`).join('')}</div></div></section>
+${knowBlock(lang)}`;
+  return layout({ lang, title: st.meta[0], desc: st.meta[1], body, current: 'stay', alt: { lt: route('lt', 'stay'), en: route('en', 'stay') } });
+}
+
+// ---------- Cabin article ----------
+function cabinPage(lang, c) {
   const s = t[lang]; const L = c[lang]; const cp = s.cabinPage;
-  const others = cabins.filter(o => o.slug !== c.slug);
+  const F = (i, cls, sizes) => fig(shot(c, i), L.caption[i], { sizes, cls: `art__fig ${cls}` });
   const body = `
 <article class="cabin" data-cabin-page="${c.slug}">
   <header class="wrap cabin__head">
-    <p><a class="link link--back" href="${href(route(lang, 'home'))}#nameliai" data-keep>${cp.back}</a></p>
+    <p class="cabin__back"><a class="link link--back" href="${link(lang, 'cabins')}" data-keep>${s.cabinsAll}</a></p>
     <p class="kicker">${L.kicker}</p>
     <h1 class="cabin__name">${c.name}</h1>
     <p class="cabin__lead">${L.lead}</p>
   </header>
-  <figure class="cabin__cover">${pic(shot(c, 0), { alt: L.caption[0], eager: true, priority: true })}<figcaption class="wrap caption">${L.caption[0]}</figcaption></figure>
+  ${fig(shot(c, 0), L.caption[0], { cls: 'cabin__cover', eager: true, priority: true })}
   <div class="wrap cabin__grid">
     <div class="cabin__main">
       <p class="cabin__story">${L.story}</p>
-      <h2>${cp.specsH}</h2>
-      <dl class="specs" data-testid="specs">${specRows(c, lang).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <dl class="facts" data-testid="specs" aria-label="${s.facts}">${facts(c, lang).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <div class="art art--pair">${F(1, 'art__fig--wide', '(min-width: 1024px) 38vw, 100vw')}${F(5, 'art__fig--tall', '(min-width: 1024px) 22vw, 60vw')}</div>
       <h2>${cp.unique}</h2>
       <ul class="ticks">${L.unique.map(u => `<li>${u}</li>`).join('')}</ul>
-      <div class="gallery">${[1, 2, 3, 4, 5].map(k => `<figure class="gallery__item gallery__item--${k}">${pic(shot(c, k), { alt: L.caption[k], sizes: '(min-width: 1024px) 40vw, 100vw' })}<figcaption class="caption">${L.caption[k]}</figcaption></figure>`).join('')}</div>
+      ${F(2, 'art__fig--full', '(min-width: 1024px) 60vw, 100vw')}
       <div class="drawings">
         <figure class="drawing"><figcaption><h2>${cp.floor}</h2><p class="muted small">${cp.floorNote}</p></figcaption>${floorSVG(c, lang)}</figure>
         <figure class="drawing"><figcaption><h2>${cp.onPlan}</h2><p class="muted small">${s.plan.note}</p></figcaption><div class="mini-plan">${planSVG(lang, c.slug)}</div></figure>
       </div>
+      <div class="art art--offset">${F(3, '', '(min-width: 1024px) 28vw, 70vw')}${F(4, '', '(min-width: 1024px) 24vw, 60vw')}</div>
       <h2>${cp.know}</h2>
       <ul class="ticks">${L.know.map(u => `<li>${u}</li>`).join('')}</ul>
       <p class="muted">${s.price.included}</p>
@@ -332,19 +377,20 @@ function cabinPage(lang, c, i) {
     <aside class="pricebox" aria-labelledby="price-h" data-testid="pricebox" data-cabin="${c.slug}">
       <h2 id="price-h">${s.price.h}</h2>
       ${priceTable(c, lang)}
+      <div class="cal" data-cal data-testid="calendar"><p class="cal__h">${s.cal.h}</p></div>
       <form class="pricebox__form" data-price-form novalidate>
         ${searchFields(lang, { idp: 'pb', pet: c.pets })}
         ${extrasChecks(lang, c, 'pb')}
         ${c.ownSauna ? `<p class="muted small">${s.price.ownSauna}</p>` : ''}
       </form>
       <div class="breakdown" data-testid="breakdown" aria-live="polite"><p class="muted">${s.price.pick}</p></div>
-      <a class="btn btn--block" data-testid="cabin-cta" data-enquiry-link href="${href(route(lang, 'enquiry'))}?cabin=${c.slug}">${s.card.cta}</a>
+      <a class="btn btn--block" data-testid="cabin-cta" data-enquiry-link href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a>
       <p class="muted small">${s.price.reassure}</p>
     </aside>
   </div>
-  <nav class="wrap others" aria-labelledby="others-h"><h2 id="others-h">${cp.otherH}</h2><ul>${others.map(o => `<li><a href="${href(route(lang, 'cabin', o.slug))}" data-keep><span class="others__name">${o.name}</span><span class="muted">${o[lang].kicker}</span></a></li>`).join('')}</ul></nav>
+  <nav class="wrap others" aria-labelledby="others-h"><h2 id="others-h">${cp.otherH}</h2><ul>${cabins.filter(o => o !== c).map(o => `<li><a href="${link(lang, 'cabin', o.slug)}" data-keep><span class="others__name">${o.name}</span><span class="muted">${o[lang].kicker}</span></a></li>`).join('')}</ul></nav>
 </article>
-<div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum" data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</p><a class="btn btn--small" data-enquiry-link href="${href(route(lang, 'enquiry'))}?cabin=${c.slug}">${s.card.cta}</a></div>`;
+<div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum" data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</p><a class="btn btn--small" data-enquiry-link href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a></div>`;
   const [title, desc] = s.meta.cabin(c);
   return layout({ lang, title, desc, body, current: 'cabin', alt: { lt: route('lt', 'cabin', c.slug), en: route('en', 'cabin', c.slug) } });
 }
@@ -407,7 +453,7 @@ function enquiryPage(lang) {
     <div class="breakdown" data-testid="breakdown" aria-live="polite"><p class="muted">${s.price.pick}</p></div>
     <h3>${e.nextH}</h3><ol class="next">${e.next.map(n => `<li>${n}</li>`).join('')}</ol>
   </aside>
-  <div class="enq__success" data-testid="form-success" tabindex="-1" hidden><p>${e.success}</p><p><a class="btn btn--ghost" href="${href(route(lang, 'enquiry'))}">${e.again}</a></p></div>
+  <div class="enq__success" data-testid="form-success" tabindex="-1" hidden><p>${e.success}</p><p><a class="btn btn--ghost" href="${link(lang, 'enquiry')}">${e.again}</a></p></div>
 </div>`;
   return layout({ lang, title: s.meta.enquiry[0], desc: s.meta.enquiry[1], body, current: 'enquiry', alt: { lt: route('lt', 'enquiry'), en: route('en', 'enquiry') } });
 }
@@ -419,19 +465,21 @@ function notFound() {
 }
 
 // ---------- Write ----------
-const write = (p, html) => { const f = join(OUT, p.endsWith('/') || p === '' ? `${p}index.html` : `${p}.html`); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
+const write = (p, html) => { const f = join(OUT, p === '' || p.endsWith('/') ? `${p}index.html` : `${p}.html`); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
 rmSync(OUT, { recursive: true, force: true });
 for (const lang of ['lt', 'en']) {
   write(route(lang, 'home'), home(lang));
-  cabins.forEach((c, i) => write(route(lang, 'cabin', c.slug), cabinPage(lang, c, i)));
+  write(route(lang, 'cabins'), catalogue(lang));
+  write(route(lang, 'stay'), stayPage(lang));
+  cabins.forEach(c => write(route(lang, 'cabin', c.slug), cabinPage(lang, c)));
   write(route(lang, 'before'), beforePage(lang));
   write(route(lang, 'enquiry'), enquiryPage(lang));
 }
 writeFileSync(join(OUT, '404.html'), notFound());
 cpSync('src/assets', join(OUT, 'assets'), { recursive: true });
 mkdirSync(join(OUT, 'fonts'), { recursive: true });
-for (const [pkg, files] of [['spectral', ['300', '400']], ['instrument-sans', ['400', '500', '600']]])
-  for (const w of files) for (const sub of ['latin', 'latin-ext'])
+for (const [pkg, ws] of [['spectral', ['300', '400']], ['instrument-sans', ['400', '500', '600']]])
+  for (const w of ws) for (const sub of ['latin', 'latin-ext'])
     cpSync(`node_modules/@fontsource/${pkg}/files/${pkg}-${sub}-${w}-normal.woff2`, join(OUT, 'fonts', `${pkg}-${sub}-${w}-normal.woff2`));
 mkdirSync(join(OUT, 'img'), { recursive: true });
 for (const f of readdirSync('img')) if (/\.(avif|webp)$/.test(f)) cpSync(join('img', f), join(OUT, 'img', f));
