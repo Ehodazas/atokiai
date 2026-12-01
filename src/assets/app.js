@@ -1,0 +1,271 @@
+// ATOKIAI – paieška, planas, kainos skaičiuoklė, užklausa. Be priklausomybių.
+(() => {
+  const D = JSON.parse(document.getElementById('site-data').textContent);
+  const S = D.s; const lt = D.lang === 'lt';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const cabinBy = slug => D.cabins.find(c => c.slug === slug);
+  const money = new Intl.NumberFormat(D.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const eur = n => money.format(n);
+  const dayFmt = new Intl.DateTimeFormat(D.locale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const plural = (n, one, few, many) => {
+    if (!lt) return n === 1 ? one : few;
+    if (n % 10 === 1 && n % 100 !== 11) return one;
+    if (n % 10 >= 2 && (n % 100 < 10 || n % 100 >= 20)) return few;
+    return many;
+  };
+  const nightsTxt = n => `${n} ${lt ? plural(n, 'naktis', 'naktys', 'naktų') : plural(n, 'night', 'nights')}`;
+  const guestsTxt = n => `${n} ${lt ? plural(n, 'svečias', 'svečiai', 'svečių') : plural(n, 'guest', 'guests')}`;
+  const DAY = 864e5;
+  const toUTC = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+  const iso = ms => new Date(ms).toISOString().slice(0, 10);
+  const now = new Date(); const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+
+  // ---------- State (URL is the single source; carried between pages and languages) ----------
+  const KEYS = ['in', 'out', 'ad', 'ch', 'pet', 'sauna', 'tub', 'cabin'];
+  const params = new URLSearchParams(location.search);
+  const st = { in: params.get('in') || '', out: params.get('out') || '', ad: +params.get('ad') || 2, ch: +params.get('ch') || 0,
+    pet: params.get('pet') === '1', sauna: params.get('sauna') === '1', tub: params.get('tub') === '1', cabin: params.get('cabin') || '' };
+  const query = (extra = {}, keys = ['in', 'out', 'ad', 'ch', 'pet']) => {
+    const q = new URLSearchParams(); const v = { ...st, ...extra };
+    keys.forEach(k => { const x = v[k]; if (x === true) q.set(k, '1'); else if (x && x !== false) q.set(k, String(x)); });
+    if (v.ad === 2 && q.get('ad') === '2' && !v.in) q.delete('ad');
+    return q.toString();
+  };
+  const syncUrl = () => { const q = query({}, KEYS); history.replaceState(null, '', location.pathname + (q ? `?${q}` : '') + location.hash); keepLinks(); };
+  function keepLinks() {
+    $$('a[data-keep]').forEach(a => {
+      const u = new URL(a.getAttribute('href'), location.href);
+      ['in', 'out', 'ad', 'ch', 'pet'].forEach(k => u.searchParams.delete(k));
+      new URLSearchParams(query()).forEach((v, k) => u.searchParams.set(k, v));
+      a.setAttribute('href', u.pathname + u.search + u.hash);
+    });
+  }
+
+  // ---------- Rules ----------
+  function check(s = st) {
+    if (!s.in && !s.out) return { ok: false, empty: true };
+    const a = toUTC(s.in), b = toUTC(s.out);
+    if (isNaN(a) || isNaN(b)) return { ok: false, err: S.search.errMissing };
+    if (a < today) return { ok: false, err: S.search.errPast };
+    if (b <= a) return { ok: false, err: S.search.errOrder };
+    const nights = []; for (let d = a; d < b; d += DAY) nights.push(d);
+    if (nights.length > D.pricing.maxNights) return { ok: false, err: S.search.errMax };
+    const weekend = nights.some(d => [5, 6].includes(new Date(d).getUTCDay()));
+    if (weekend && nights.length < D.pricing.minNightsWeekend) return { ok: false, err: S.search.errMin };
+    return { ok: true, a, b, nights };
+  }
+  const isFree = (slug, a, b) => !(D.availability[slug] || []).some(([x, y]) => toUTC(x) < b && a < toUTC(y));
+  const fits = (c, s = st) => (s.ad + s.ch) <= c.cap && (!s.pet || c.pets);
+  const status = (c, chk, s = st) => !fits(c, s) ? 'unfit' : chk.ok ? (isFree(c.slug, chk.a, chk.b) ? 'free' : 'booked') : '';
+  const nightPrice = (c, d) => { const dt = new Date(d); let p = c.base;
+    if ([5, 6].includes(dt.getUTCDay())) p += D.pricing.weekendSurcharge;
+    if (D.pricing.summerMonths.includes(dt.getUTCMonth() + 1)) p += D.pricing.summerSurcharge; return p; };
+  function quote(c, chk, s = st) {
+    const groups = {}; chk.nights.forEach(d => { const p = nightPrice(c, d); groups[p] = (groups[p] || 0) + 1; });
+    const lines = Object.entries(groups).sort((x, y) => x[0] - y[0]).map(([p, n]) => [`${nightsTxt(n)} × ${eur(+p)}`, n * p]);
+    lines.push([S.price.cleaning, D.pricing.cleaning]);
+    if (s.sauna && !c.ownSauna) lines.push([S.price.sauna, D.pricing.extras.sauna.price]);
+    if (s.tub) lines.push([S.price.tub, D.pricing.extras.tub.price]);
+    if (s.pet && c.pets) lines.push([`${S.price.pet}, ${nightsTxt(chk.nights.length)}`, D.pricing.extras.pet.price * chk.nights.length]);
+    return { lines, total: lines.reduce((t, l) => t + l[1], 0) };
+  }
+  const breakdownHTML = q => `<table class="bd"><tbody>${q.lines.map(([l, v]) => `<tr><td>${l}</td><td>${eur(v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${S.price.total}</td><td class="total" data-testid="total">${eur(q.total)}</td></tr></tfoot></table>`;
+  const rangeTxt = chk => `${dayFmt.format(chk.a)} – ${dayFmt.format(chk.b)}`;
+
+  // ---------- Fields ----------
+  function bindFields(form, onChange) {
+    if (!form) return;
+    const minDate = iso(today);
+    $$('[data-field]', form).forEach(el => {
+      const k = el.dataset.field;
+      if (el.type === 'date') el.min = minDate;
+      if (el.type === 'checkbox') el.checked = !!st[k];
+      else if (el.type === 'radio') return;
+      else if (k in st && st[k] !== '') el.value = st[k];
+      el.addEventListener('change', () => {
+        if (el.type === 'checkbox') st[k] = el.checked;
+        else if (k === 'ad' || k === 'ch') st[k] = +el.value;
+        else st[k] = el.value;
+        if (k === 'in' && toUTC(st.in) && !(toUTC(st.out) > toUTC(st.in))) {
+          st.out = iso(toUTC(st.in) + 2 * DAY); const o = $('[data-field=out]', form); if (o) o.value = st.out;
+        }
+        onChange && onChange(k);
+      });
+    });
+  }
+  function showErr(form, msg) {
+    const p = $('[data-testid=search-error]', form); if (!p) return;
+    p.hidden = !msg; p.textContent = msg || '';
+    $$('input[type=date]', form).forEach(i => msg ? i.setAttribute('aria-invalid', 'true') : i.removeAttribute('aria-invalid'));
+  }
+
+  // ---------- Navigation ----------
+  const toggle = $('.nav-toggle');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('nav-open', open);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { toggle.click(); toggle.focus(); } });
+  $$('#site-nav a').forEach(a => a.addEventListener('click', () => { if (document.body.classList.contains('nav-open')) toggle.click(); }));
+
+  // ---------- Home: search + plan + card ----------
+  const plan = $('[data-testid=plan]');
+  if (plan) {
+    const search = $('[data-search]'); const card = $('#cabin-card'); const body = $('[data-card-body]', card);
+    let current = null; let lastPin = null;
+    bindFields(search, () => showErr(search, ''));
+    search.addEventListener('submit', e => {
+      e.preventDefault();
+      const chk = check();
+      if (!chk.ok && !chk.empty) { showErr(search, chk.err); $('[data-field=in]', search).focus(); return; }
+      showErr(search, ''); syncUrl(); renderPlan(true);
+      $('#teritorija').scrollIntoView({ block: 'start' });
+      $('#plan-h').setAttribute('tabindex', '-1'); $('#plan-h').focus({ preventScroll: true });
+    });
+    function renderPlan(animate) {
+      const chk = check(); let free = 0;
+      D.cabins.forEach((c, i) => {
+        const s = status(c, chk); if (s === 'free') free++;
+        const g = $(`#plan-${c.slug}`, plan); const pin = $(`.pin[data-cabin=${c.slug}]`, plan);
+        [g, pin].forEach(el => { el.classList.remove('is-free', 'is-booked', 'is-unfit'); if (s) el.classList.add(`is-${s}`); el.style.setProperty('--delay', animate ? `${i * 70}ms` : '0s'); });
+        const txt = s === 'free' ? S.plan.free : s === 'booked' ? S.plan.booked : s === 'unfit' ? S.plan.unfit : '';
+        $('[data-state-text]', pin).textContent = txt;
+        pin.dataset.state = s || 'all';
+      });
+      plan.dataset.state = chk.ok ? 'dates' : 'all';
+      $('[data-testid=plan-result]').textContent = !chk.ok ? S.plan.resultAll
+        : free ? (lt ? `Laisvi ${free} iš 5 namelių, ${rangeTxt(chk)}.` : `${free} of 5 cabins available, ${rangeTxt(chk)}.`)
+        : (lt ? 'Šiomis datomis tinkamų laisvų namelių nėra.' : 'No suitable cabins are free on these dates.');
+      $('[data-testid=plan-none]').hidden = !(chk.ok && !free);
+      if (current) openCard(current, false);
+      renderBar(chk);
+    }
+    function openCard(slug, focus = true) {
+      const c = cabinBy(slug); current = slug; const chk = check(); const s = status(c, chk);
+      body.replaceChildren($(`template[data-card="${slug}"]`, card).content.cloneNode(true));
+      const stEl = $('[data-card-state]', body);
+      if (s === 'unfit') stEl.textContent = `${S.plan.unfit}: ${(st.ad + st.ch) > c.cap ? (lt ? `telpa iki ${c.cap} žm.` : `sleeps up to ${c.cap}`) : S.plan.unfitPet.toLowerCase()}`;
+      else if (s) stEl.textContent = `${s === 'free' ? S.plan.free : S.plan.booked}, ${rangeTxt(chk)}`;
+      if (s === 'free') { const q = quote(c, chk); $('[data-card-price]', body).innerHTML = `<p>${nightsTxt(chk.nights.length)}, ${guestsTxt(st.ad + st.ch)}</p>${breakdownHTML(q)}`; }
+      const cta = $('[data-card-cta]', body); cta.href = `${D.routes.enquiry}?${query({ cabin: slug }, [...['in', 'out', 'ad', 'ch', 'pet'], 'cabin'])}`;
+      if (s === 'booked' || s === 'unfit') cta.classList.add('btn--ghost');
+      keepLinks();
+      $$('.pin', plan).forEach(p => p.setAttribute('aria-expanded', String(p.dataset.cabin === slug)));
+      $$('.plan__svg .cabin', plan).forEach(g => g.classList.toggle('is-selected', g.dataset.cabin === slug));
+      card.hidden = false;
+      const desktop = matchMedia('(min-width: 1024px)').matches;
+      if (focus) $('.card__close', card).focus({ preventScroll: true });
+      if (!desktop) { // keep the selected cabin visible above the bottom sheet
+        const r = $(`#plan-${slug}`, plan).getBoundingClientRect();
+        window.scrollBy({ top: r.top - innerHeight * 0.18, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    }
+    function closeCard() {
+      card.hidden = true; current = null;
+      $$('.pin', plan).forEach(p => p.setAttribute('aria-expanded', 'false'));
+      $$('.plan__svg .cabin', plan).forEach(g => g.classList.remove('is-selected'));
+      lastPin?.focus();
+    }
+    $$('.pin', plan).forEach(p => { p.setAttribute('aria-expanded', 'false'); p.addEventListener('click', () => { lastPin = p; openCard(p.dataset.cabin); }); });
+    $$('.plan__svg .cabin', plan).forEach(g => g.addEventListener('click', () => { lastPin = $(`.pin[data-cabin=${g.dataset.cabin}]`, plan); openCard(g.dataset.cabin); }));
+    $('[data-close]', card).addEventListener('click', closeCard);
+    $$('[data-step]', card).forEach(b => b.addEventListener('click', () => {
+      const i = D.cabins.findIndex(c => c.slug === current); const n = D.cabins[(i + +b.dataset.step + D.cabins.length) % D.cabins.length];
+      lastPin = $(`.pin[data-cabin=${n.slug}]`, plan); openCard(n.slug, false);
+    }));
+    card.addEventListener('keydown', e => { if (e.key === 'Escape') closeCard(); });
+
+    // Sticky search summary (mobile) when the search form is off screen
+    const bar = $('[data-testid=search-bar]');
+    function renderBar(chk = check()) { $('[data-search-summary]', bar).textContent = chk.ok ? `${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}, ${guestsTxt(st.ad + st.ch)}` : S.search.none; }
+    new IntersectionObserver(([e]) => { bar.hidden = e.isIntersecting || !card.hidden; }).observe(search);
+    $('[data-testid=search-change]', bar).addEventListener('click', e => { e.preventDefault(); search.scrollIntoView({ block: 'center' }); $('[data-field=in]', search).focus({ preventScroll: true }); });
+    const chk0 = check(); if (!chk0.ok && !chk0.empty) showErr(search, chk0.err);
+    renderPlan(false);
+  }
+
+  // ---------- Cabin page: price box ----------
+  const box = $('[data-testid=pricebox]');
+  if (box) {
+    const c = cabinBy(box.dataset.cabin); const form = $('[data-price-form]', box); const out = $('[data-testid=breakdown]', box);
+    if (!c.pets) st.pet = false;
+    bindFields(form, render);
+    function render() {
+      const chk = check(); syncUrl();
+      showErr(form, chk.ok || chk.empty ? '' : chk.err);
+      let barTxt = `${lt ? 'nuo' : 'from'} ${eur(c.base)} ${S.card.perNight}`;
+      if (chk.ok) {
+        const s = status(c, chk);
+        if (s === 'free') { const q = quote(c, chk); out.classList.add('is-updating'); out.innerHTML = `<p>${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}</p>${breakdownHTML(q)}`; requestAnimationFrame(() => out.classList.remove('is-updating')); barTxt = `${S.price.total}: ${eur(q.total)}`; }
+        else out.innerHTML = `<p class="field-error">${s === 'booked' ? S.enquiry.errBooked : S.enquiry.errUnfit}</p>`;
+      } else out.innerHTML = `<p class="muted">${S.price.pick}</p>`;
+      $('[data-bar-total]').textContent = barTxt;
+      const q = query({ cabin: c.slug }, ['cabin', 'in', 'out', 'ad', 'ch', 'pet', 'sauna', 'tub']);
+      $$('[data-enquiry-link]').forEach(a => { a.href = `${D.routes.enquiry}?${q}`; });
+    }
+    render();
+  }
+
+  // ---------- Before you arrive: map on click ----------
+  $('[data-load-map]')?.addEventListener('click', e => {
+    const b = e.currentTarget; const f = document.createElement('iframe');
+    f.src = b.dataset.src; f.title = b.dataset.title; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer';
+    b.replaceWith(f);
+  });
+
+  // ---------- Enquiry ----------
+  const enq = $('[data-enquiry]');
+  if (enq) {
+    const sum = $('[data-testid=summary] [data-testid=breakdown]'); const submit = $('[data-testid=submit]', enq);
+    const sel = $('[data-field=cabin]', enq);
+    if (!cabinBy(st.cabin)) st.cabin = D.cabins[0].slug;
+    sel.value = st.cabin;
+    let type = 'booking';
+    bindFields(enq, render);
+    $$('input[name=type]', enq).forEach(r => r.addEventListener('change', () => { type = r.value; render(); }));
+    function avail() {
+      const c = cabinBy(st.cabin); const chk = check();
+      $('[data-extra=sauna]', enq).hidden = c.ownSauna;
+      if (!chk.ok) return { chk, c, err: chk.empty ? S.search.errMissing : chk.err, field: 'dates' };
+      const s = status(c, chk);
+      if (s === 'booked') return { chk, c, err: S.enquiry.errBooked, field: 'cabin' };
+      if (s === 'unfit') return { chk, c, err: S.enquiry.errUnfit, field: 'cabin' };
+      return { chk, c };
+    }
+    function render(changed) {
+      $$('[data-when]', enq).forEach(el => { el.hidden = el.dataset.when !== type; });
+      submit.textContent = type === 'voucher' ? submit.dataset.labelVoucher : submit.dataset.labelBooking;
+      if (typeof changed === 'string') syncUrl();
+      if (type === 'voucher') { const a = +$('[data-field=amount]', enq).value; sum.innerHTML = a >= 50 ? `<p>${S.enquiry.typeVoucher}: <strong>${eur(a)}</strong></p>` : `<p class="muted">${S.enquiry.voucherHint}</p>`; return; }
+      const r = avail();
+      const dateErr = r.field === 'dates' && !check().empty ? r.err : '';
+      showErr(enq, dateErr);
+      const ae = $('[data-testid=avail-error]', enq); ae.hidden = r.field !== 'cabin'; ae.textContent = r.field === 'cabin' ? r.err : '';
+      sel.toggleAttribute('aria-invalid', r.field === 'cabin'); if (r.field !== 'cabin') sel.removeAttribute('aria-invalid');
+      sum.innerHTML = r.err ? `<p class="muted">${r.field === 'cabin' ? r.err : S.price.pick}</p>` : `<p><strong>${r.c.name}</strong>, ${rangeTxt(r.chk)}, ${guestsTxt(st.ad + st.ch)}</p>${breakdownHTML(quote(r.c, r.chk))}`;
+    }
+    const setErr = (name, msg) => { const p = $(`[data-err=${name}]`, enq); const f = name === 'consent' ? $('#eq-consent') : $(`[data-field=${name}]`, enq);
+      if (p) { p.hidden = !msg; p.textContent = msg || ''; }
+      if (f) { msg ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'); if (p) msg ? f.setAttribute('aria-errormessage', p.id || (p.id = `err-${name}`)) : f.removeAttribute('aria-errormessage'); } return !msg; };
+    enq.addEventListener('submit', e => {
+      e.preventDefault();
+      const E = S.enquiry; const v = n => ($(`[data-field=${n}]`, enq)?.value || '').trim();
+      const errs = [];
+      if (type === 'booking') { const r = avail(); if (r.err) { errs.push(r.field === 'dates' ? $('[data-field=in]', enq) : sel); if (r.field === 'dates') showErr(enq, r.err); } }
+      else if (!setErr('amount', +v('amount') >= 50 ? '' : E.errAmount)) errs.push($('[data-field=amount]', enq));
+      if (!setErr('name', v('name') ? '' : E.errName)) errs.push($('[data-field=name]', enq));
+      const email = v('email'), phone = v('phone');
+      const emailMsg = !email && !phone ? E.errContact : email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? E.errEmail : '';
+      if (!setErr('email', emailMsg)) errs.push($('[data-field=email]', enq));
+      if (!setErr('consent', $('#eq-consent').checked ? '' : E.errConsent)) errs.push($('#eq-consent'));
+      $('[data-testid=form-error]', enq).hidden = !errs.length;
+      if (errs.length) { errs[0].focus(); return; }
+      // [DEMO] Realiam klientui: fetch(Formspree / el. pašto endpoint) su tais pačiais laukais.
+      enq.hidden = true; const ok = $('[data-testid=form-success]'); ok.hidden = false; ok.focus();
+    });
+    render();
+  }
+
+  keepLinks();
+})();

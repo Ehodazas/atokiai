@@ -1,0 +1,29 @@
+{
+  "name": "atokiai-demo",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs dist 5173",
+    "test:e2e": "playwright test",
+    "gate": "node scripts/gate.mjs",
+    "gate:final": "node scripts/gate.mjs --final",
+    "qa:shot": "node scripts/shot.mjs",
+    "qa:lh": "node scripts/lh.mjs",
+    "qa:seo": "node scripts/seo.mjs",
+    "img": "node scripts/img.mjs",
+    "build": "node scripts/build.mjs",
+    "placeholders": "node scripts/placeholders.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@fontsource/instrument-sans": "^5.3.0",
+    "@fontsource/spectral": "^5.3.0",
+    "@playwright/test": "1.65.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.6.0",
+    "sharp": "0.35.5"
+  }
+}

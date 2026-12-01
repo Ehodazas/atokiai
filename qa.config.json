@@ -1,0 +1,83 @@
+{
+  "mode": "demo",
+  "basePath": "/atokiai/",
+  "pages": [
+    "",
+    "nameliai/rukas",
+    "pries-atvykstant",
+    "uzklausa",
+    "en/",
+    "en/cabins/toluma",
+    "en/before-you-arrive",
+    "en/enquiry"
+  ],
+  "requiredFeatures": [
+    "@navigation",
+    "@a11y",
+    "@cabin",
+    "@price",
+    "@map",
+    "@search",
+    "@booking-form",
+    "@compare",
+    "@conditions",
+    "@i18n",
+    "@directions",
+    "@reduced-motion"
+  ],
+  "integrationFeatures": [],
+  "integration": {
+    "endpointHost": "formspree.io",
+    "testEmailPattern": "\\+qa@|^qa@",
+    "clientEmails": []
+  },
+  "preview": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs dist 4173",
+    "url": "http://127.0.0.1:4173"
+  },
+  "lighthouseMin": {
+    "performance": 85,
+    "accessibility": 90,
+    "best-practices": 90,
+    "seo": 90
+  },
+  "sourceDirs": [
+    "src"
+  ],
+  "primaryCta": {
+    "selector": "[data-testid=primary-cta]",
+    "pages": [
+      ""
+    ],
+    "dismiss": null
+  },
+  "a11y": {
+    "tags": [
+      "wcag2a",
+      "wcag2aa",
+      "wcag21a",
+      "wcag21aa",
+      "wcag22aa"
+    ],
+    "disableRules": [],
+    "exclude": []
+  },
+  "seo": {
+    "lang": "lt",
+    "langOverrides": {},
+    "indexing": null,
+    "localBusiness": null,
+    "siteUrl": null
+  },
+  "images": {
+    "src": "img/src",
+    "out": "img",
+    "widths": [
+      480,
+      800,
+      1200,
+      1600
+    ]
+  }
+}

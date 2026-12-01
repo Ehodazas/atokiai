@@ -1,0 +1,123 @@
+# DESIGN.md – ATOKIAI (demo, 5 poilsio nameliai prie ežero)
+
+> Single source of truth. Būsena: **laukia galutinio patvirtinimo** (kodas nepradėtas). Analizė: ANALIZE.md.
+
+## Business
+- Offer: [DEMO] 5 individualūs nameliai prie ežero Rytų Lietuvoje; pirtis, kubilas, valtis. LT + EN.
+- Goal: rezervacijos užklausos (ne momentinis užsakymas). CTA: „Rodyti laisvus namelius“ → „Siųsti užklausą“ → formoje „Pateikti rezervacijos užklausą“.
+- Audience: poros, šeimos, kompanijos iš Vilniaus ir Kauno; užsienio svečiai. Telefonas, vakaras, lygina 3–4 vietas.
+- Pirkėjai: 3–10 namelių kompleksai, norintys daugiau tiesioginių užklausų ir aiškesnės kainos nei konkurentai.
+- Content status: **demo site** (qa mode: demo; faktai, kainos, užimtumas, nuotraukos – [DEMO]). Pavadinimas nerastas rinkoje; artimas „Atokampis“ → realiam klientui tikrinti VPB ir domreg.
+
+## Inspiration (principai; detaliai ANALIZE.md)
+| Šaltinis | Perimame |
+|---|---|
+| Airbnb | Datos – filtras, ne kliūtis; suma už viešnagę; lipni apatinė juosta su suma ir nuraminimu po mygtuku |
+| Aesop | Redakcinis ritmas, tipografija kaip balsas; judesys tik šviesa/permatomumas |
+| Unyoked | Vienas pažadas + vienas veiksmas; privatumo ir pastangų faktai; patogumai „visuose“ vs „tik šiame“ |
+| Woodnest / Treehotel / Havu | „Gera žinoti“; pastovus namelio šablonas; kainos pagal dienas + paslaugos su kainomis |
+
+## Business functionality (po komercinio audito)
+| Feature | Behaviour | Data / realiam klientui | Test tag |
+|---|---|---|---|
+| Namelio puslapis ×5 | Straipsnis → specifikacija (m², lovos, iki vandens, iki kaimyno, terasos kryptis) → 4 kainos → „tik šiame namelyje“ → „Gera žinoti“ → CTA | cabins.json | @cabin |
+| Kainos skaičiuoklė | Kiekviena naktis atskirai + paslaugos + valymas; išskaidytos eilutės; lt-LT / en EUR; namelio puslapyje ir formoje | prices.json; savininkas keičia JSON | @price |
+| Teritorijos planas (signature) | SVG planas, nameliai – mygtukai; be datų rodo visus su „nuo“ kaina; pasirinkus datas ir svečius: laisvas / užimtas / per mažas; paspaudus – kortelė (apatinis lapas mobile) su suma ir CTA; aria-live rezultatas | availability.json [DEMO] → realiai iCal sinchronizacija (žr. Adaptacija) | @map |
+| Datų ir svečių pasirinkimas | Datos, suaugę, vaikai, gyvūnas; min. naktų taisyklė; perduodama URL parametrais tarp puslapių ir kalbų | – | @search |
+| Rezervacijos užklausa (+ dovanų kuponas) | Iš anksto užpildyta; tipas: rezervacija / dovanų kuponas; vardas, tel./el. paštas, sutikimas; demo – nesiunčiama, aiškus pranešimas | demo: nesiunčiama → realiai Formspree / el. paštas | @booking-form |
+| Namelių palyginimas | Statinė lentelė (5 eilutės): talpa, miegamieji, privatumas, vaizdas, gyvūnai, pirtis, kaina nuo | cabins.json | @compare |
+| Sąlygos ir DUK | Atvykimas/išvykimas, atšaukimas, gyvūnai, užstatas, tylos valandos; santrauka prie formos | conditions.json | @conditions |
+| LT / EN | /en/ veidrodis iš tų pačių šablonų, hreflang, perjungiklis išlaiko URL parametrus | i18n JSON | @i18n |
+| Kaip atvykti | Atstumai, maršrutas, žemėlapis įkeliamas paspaudus | – | @directions |
+| Navigation, a11y | Meniu, mobilus meniu, skip link | – | @navigation @a11y |
+Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, užimtumo kalendorius, artimiausi laisvi savaitgaliai, plano/sąrašo perjungiklis, dinaminis palyginimas, sessionStorage (žr. Decisions log).
+
+## Adaptacija realiam verslui
+- **Statinė svetainė (be serverio):** turinys, kainos, sąlygos – JSON (redaguojame mes arba Decap CMS); skaičiuoklė; planas; LT/EN; formos per Formspree / Netlify Forms; žemėlapis paspaudus.
+- **Užimtumas be serverio vykdymo metu:** Booking/Airbnb/kanalų valdiklio iCal → suplanuota užduotis (GitHub Actions / Netlify scheduled, kas 30–60 min.) → availability.json → perstatymas. Duomenys gali vėluoti iki valandos, todėl lieka „užklausa“, ne užsakymas.
+- **Reikia išorinės sistemos:** momentinis užsakymas, mokėjimas, dvigubų rezervacijų apsauga → kliento rezervacijų sistema / kanalų valdiklis; mygtukas „Siųsti užklausą“ keičiamas nuoroda į jos užsakymo puslapį su datomis.
+
+## Acceptance criteria
+- [ ] `npm run gate:final` exits 0; visos funkcijų lentelės žymos qa.config.json.
+- [ ] 360–1920 px be horizontalaus slinkimo; tap ≥44 px; axe 0; paieška + CTA matomi 390×844 (@cta).
+- [ ] Planas valdomas klaviatūra; būsena tekstu, ne tik spalva; sąrašas po planu turi tą pačią informaciją.
+- [ ] Reduced-motion kiekvienai animacijai; CLS ≈ 0; tik LCP foto fetchpriority="high".
+- [ ] Demo pranešimas matomas; jokių išgalvotų atsiliepimų ar įvertinimų.
+
+## Brand
+- 3 adjectives: atokus, tikslus, šviesus.
+- Tone: „jūs“, ramus, faktai. Taip: „Iki artimiausio namelio – 120 m. Terasa į vakarus.“ Ne: „unikali patirtis“, „rojaus kampelis“, „pabėgimas nuo kasdienybės“.
+
+## Concept
+- **Mintis:** architektūros ir kelionių žurnalo numeris apie vieną vietą – teritorijos planas yra numerio turinys, kiekvienas namelis – atskiras straipsnis.
+- **Signature:** gyvas architektūrinis planas iš viršaus; laisvi nameliai „užsidega“ kaip langai sutemus. Klausimas: „Kuris namelis laisvas mūsų datomis, kur stovi ir kiek kainuos iš viso?“
+- **Registry skirtumai:** šviesus hero, tekstas virš foto (ne ant jos); Spectral + Instrument Sans (nauja pora); vėsi rūko/ežero paletė; struktūra „turinys → straipsniai“; jokių numeruotų etikečių. Persidengimas: plati foto juosta (kaip VETORA), bet be linijos ir sans H1.
+- **Hero:** antraštė Spectral Light 2 eilutėmis → paieškos juosta (datos, svečiai, „Rodyti laisvus namelius“) → panoraminė ežero nuotrauka (desktop 21:9, mobile 4:5), juosta užeina ant foto viršaus.
+- **Struktūra:** 12 kolonų žurnalo tinklelis; namelių sąrašas – skirtingo mastelio atvartai, ne kortelių tinklelis.
+
+## Tokens (kontrastas patikrintas)
+| Token | Value | Note |
+|---|---|---|
+| --color-bg (Šviesa) | #F5F4F0 | fonas |
+| --color-surface (Rūkas) | #E5E8E6 | blokai, plano žemė |
+| --color-text (Ežeras) | #263E49 | 10.2:1; CTA fonas su bg tekstu |
+| --color-muted | #5E6B63 | 5.1:1 – parašai |
+| --color-moss (Samanos) | #9BAA9F | tik plotai; Ežeras ant jo 4.6:1 |
+| --color-wood / --color-wood-ink | #A18A70 / #7A6249 | dekoras 3.0:1 / tekstas 5.2:1 |
+| --color-lamp | #F0C776 | laisvas namelis plane; Ežeras ant jo 7.0:1 |
+| --font-display / --font-body | Spectral 300/400 (tik ≥32 px) / Instrument Sans 400/500/600 | latin-ext; tikrinti ąčęėįšųūž |
+| --step-0…6, --space-1…8 | clamp(), santykis 1.2 → 1.333 | |
+| --radius | 4px | jokių vienodų apvalių kortelių su šešėliu |
+
+## Art direction
+- **Foto vientisumas:** vienas namelis = viena fotografo serija (fasadas, langai, interjeras, aplinka); šaltinių nemaišome. Paieška ribota 45 min.; rezultatas – kontaktinis lapas jūsų patvirtinimui; photos.json (šaltinis, autorius, licencija, focal point).
+- **Jei serijų neužtenka:** šioje aplinkoje vaizdų generavimo įrankio nėra. Paruošiu nuoseklius kiekvieno namelio užklausų rinkinius (tas pats namelis, kampai, šviesa) išoriniam generatoriui; tokios nuotraukos žymimos [DEMO, vizualizacija]. Kita išeitis – mažiau kadrų ir daugiau brėžinių.
+- **Brėžiniai:** grindų planas ir fasado eskizas pagal serijos nuotraukas, aiškiai iliustraciniai („Iliustracija, ne mastelis“). Stogo forma ir spalva plane atitinka eksterjerą.
+- Hero: ežero horizontas ryte, horizontas apatiniame trečdalyje. Parašai po nuotraukomis; alt LT ir EN. Be veidų, be HDR, be „poros su vynu“.
+
+## Planas 360–390 px
+- Piešiamas vertikaliai (ežeras viršuje, kelias apačioje), ≤60svh, be priartinimo ir tempimo.
+- Nameliai – DOM mygtukai su matomais vardais, ≥44 px; būsena tekstu („Laisvas, 2 naktys – 218 €“).
+- Paspaudus – apatinis lapas (~45 %): foto, suma, CTA, ‹ › kitam nameliui; uždaroma mygtuku, Esc.
+- Lipni apatinė juosta: datos, svečiai, „Keisti“. Po planu – namelių sąrašas (atvartai) su ta pačia informacija.
+
+## Motion plan (tik atsakas į veiksmą)
+| Animation | Purpose | Trigger | Tool | Reduced-motion |
+|---|---|---|---|---|
+| Nameliai „užsidega“ (langų šviesa 300 ms, nedidelis vėlinimas) | state | datos/svečiai | CSS transition | iškart |
+| Namelio kortelė / apatinis lapas | orientation | paspaudimas plane | CSS transform | tik opacity |
+| Suma perskaičiuojama | feedback | datos/paslaugos | CSS/WAAPI ≤250 ms | iškart |
+Jokių sekcijų reveal, scroll hijacking, laukimo, dekoratyvių ciklų.
+
+## Pages (LT + /en/, generuojama iš šablonų + JSON = 16 puslapių)
+1. **Pradžia:** hero + paieška → planas + kortelė → nameliai (atvartai) + palyginimo lentelė → vieta → pirtis, kubilas, valtis (su kainomis) → „Gera žinoti“ + sąlygų santrauka → poraštė.
+2. **Namelis ×5** (/nameliai/rukas, silas, krantas, liepa, toluma).
+3. **Prieš atvykstant:** kelias, sąlygos, DUK.
+4. **Užklausa:** santrauka su suma, forma (rezervacija / dovanų kuponas), „kas bus toliau“.
+Kainos – prie namelių; patogumai „visuose nameliuose“ – vieną kartą pradžioje ir sąlygose.
+
+## Nameliai [DEMO]
+| Namelis | Talpa | Bazė €/n. | Paskirtis |
+|---|---|---|---|
+| Rūkas | 2 | 89 | porai; nendrynas, didžiausias privatumas |
+| Šilas | 2 | 109 | porai su šunimi; pušynas, terasa į vakarus |
+| Krantas | 4 | 139 | šeimai; prie vandens, lieptas, valtis |
+| Liepa | 4 | 149 | šeimai su gyvūnu; 2 miegamieji, pieva |
+| Toluma | 6 | 189 | kompanijai; atokiausias, sava pirtis |
+Kainodara [DEMO]: kiekviena naktis = bazė + 20 € (penkt./šešt. naktis) + 20 € (vasaros naktis 06-01–08-31), antkainiai sumuojasi (pvz. Rūkas 89 / 109 / 109 / 129). Pirtis 60 €/3 val., kubilas 70 €/viešnagė, gyvūnas 15 €/n. (tik Šilas, Liepa), valymas 30 €. Minimumas: 2 naktys, jei viešnagė apima penkt. ar šešt. naktį; kitaip 1.
+
+## Build
+- Statinis HTML/CSS/JS, be karkaso; Node generatorius (scripts/build.mjs): šablonai + JSON → LT ir /en/ puslapiai; qa.config.json preview.build.
+- Bendri komponentai: paieškos juosta, kainos blokas, kortelė/lapas, forma, specifikacijų lentelė.
+- Struktūra: src/data.mjs (nameliai, kainos, užimtumas), src/i18n.mjs (LT/EN tekstai), src/assets (CSS, JS), scripts/build.mjs → dist/. `npm run dev` = build + serve :5173.
+- Nuotraukų keitimas: įkelti 35 failus į img/src/ tais pačiais pavadinimais (perrašo placeholderius) → `npm run img -- --force` → `npm run build`. Plotis/aukštis imami iš img/images.json automatiškai.
+
+## Decisions log
+- 2026-12-01 – Niša, pavadinimas ATOKIAI, principai iš Airbnb/Aesop/Unyoked + konkurentų (ANALIZE.md).
+- 2026-12-01 – Naršymas be datų; kainos prie namelių; vienas hero variantas (šviesus, tekstas virš foto).
+- 2026-12-01 – Kainodara: +20 € savaitgalio ir +20 € vasaros naktis, sumuojasi; min. 2 n. tik su penkt./šešt. naktimi.
+- 2026-12-01 – Audito išvados: atsisakyta Saulės kelio (dekoras, terasos kryptis rodoma faktu), kalendoriaus ir artimiausių savaitgalių (5 nameliams maža nauda; „Neradote datų? Parašykite“), plano/sąrašo perjungiklio (sąrašas visada po planu), dinaminio palyginimo (statinė lentelė), atskiro pirties puslapio (sekcija pradžioje), dovanų kupono puslapio (formos tipas).
+- 2026-12-01 – Be atskirų eskizų etapo: dizainas iškart kode, peržiūra per gate ekrano kopijas; qa-reviewer – tik kartą prieš paleidimą.
+- 2026-12-01 – Infrastruktūra iš website-starter (be .git, node_modules).
+- 2026-12-01 – Kūrimas: datų pasirinkimas – naršyklės datos laukai (ne atskiras kalendorius, pagal auditą); užimtumas tikrinamas plane, kortelėje, namelio kainos bloke ir formoje. Šriftai savo serveryje (@fontsource), be Google Fonts.
+- 2026-12-01 – Nuotraukas generuoja vartotojas per ChatGPT pagal FOTO-UZDUOTIS.md (35 failai į img/src/), žymima [DEMO, vizualizacija]; licencijuotų serijų paieška – tik atsarginis variantas. Namelių architektūra plane ir brėžiniuose – pagal FOTO-UZDUOTIS.md aprašus.

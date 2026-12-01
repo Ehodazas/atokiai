@@ -1,0 +1,215 @@
+// ATOKIAI funkciniai testai – po vieną describe kiekvienai DESIGN.md „Business functionality“ funkcijai.
+// Demo užimtumas (src/data.mjs): 2027-06-11→13 užimti Rūkas ir Krantas; Šilas, Liepa, Toluma laisvi.
+import { test, expect } from '@playwright/test';
+
+const D = { in: '2027-06-11', out: '2027-06-13' };
+const eur = n => new RegExp(`${n}\\s?€`);
+const q = (o = {}) => '?' + new URLSearchParams({ ...D, ...o }).toString();
+
+async function search(page, { inD = D.in, outD = D.out, ad = '2', pet = false } = {}) {
+  const f = page.getByTestId('search');
+  await f.getByLabel('Atvykimas').fill(inD);
+  await f.getByLabel('Išvykimas').fill(outD);
+  await f.getByLabel('Suaugę').selectOption(ad);
+  if (pet) await f.getByLabel('Su šunimi').check();
+  await page.getByTestId('primary-cta').click();
+}
+
+test.describe('navigation @navigation', () => {
+  test('menu opens on mobile and links work', async ({ page }, info) => {
+    await page.goto('./');
+    const nav = page.getByTestId('nav-menu');
+    if (info.project.name === 'mobile') {
+      await expect(nav).toBeHidden();
+      await page.getByTestId('nav-toggle').click();
+      await expect(page.getByTestId('nav-toggle')).toHaveAttribute('aria-expanded', 'true');
+    }
+    await expect(nav).toBeVisible();
+    await nav.getByRole('link', { name: 'Prieš atvykstant' }).click();
+    await expect(page).toHaveURL(/pries-atvykstant/);
+    await expect(page.locator('h1')).toHaveText('Prieš atvykstant');
+  });
+});
+
+test.describe('search @search', () => {
+  test('check-out before check-in shows an error', async ({ page }) => {
+    await page.goto('./');
+    await search(page, { inD: '2027-06-13', outD: '2027-06-11' });
+    await expect(page.getByTestId('search-error').first()).toContainText('vėlesnė');
+  });
+  test('one Friday night is rejected (min 2 nights)', async ({ page }) => {
+    await page.goto('./');
+    await search(page, { inD: '2027-03-05', outD: '2027-03-06' });
+    await expect(page.getByTestId('search-error').first()).toContainText('mažiausiai 2 naktys');
+  });
+  test('valid search writes dates to the URL and keeps them in links', async ({ page }) => {
+    await page.goto('./');
+    await search(page);
+    await expect(page).toHaveURL(/in=2027-06-11.*out=2027-06-13/);
+    await expect(page.getByTestId('lang-switch')).toHaveAttribute('href', /in=2027-06-11/);
+  });
+});
+
+test.describe('site plan @map', () => {
+  test('without dates all cabins are shown with a from-price', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('plan-result')).toContainText('visi 5');
+    await page.getByTestId('pin-rukas').click();
+    const card = page.getByTestId('cabin-card');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('nuo 89 €');
+  });
+  test('dates light up free cabins and mark booked ones', async ({ page }) => {
+    await page.goto('./');
+    await search(page);
+    await expect(page.getByTestId('plan-result')).toContainText('Laisvi 3 iš 5');
+    await expect(page.getByTestId('pin-rukas')).toHaveClass(/is-booked/);
+    await expect(page.getByTestId('pin-krantas')).toHaveClass(/is-booked/);
+    await expect(page.getByTestId('pin-silas')).toHaveClass(/is-free/);
+    await expect(page.locator('#plan-silas')).toHaveClass(/is-free/);
+  });
+  test('5 guests: only Toluma fits', async ({ page }) => {
+    await page.goto('./');
+    await search(page, { ad: '5' });
+    await expect(page.getByTestId('plan-result')).toContainText('Laisvi 1 iš 5');
+    await expect(page.getByTestId('pin-liepa')).toHaveClass(/is-unfit/);
+    await expect(page.getByTestId('pin-toluma')).toHaveClass(/is-free/);
+  });
+  test('card shows the full price and opens/closes by keyboard', async ({ page }) => {
+    await page.goto('./' + q());
+    const pin = page.getByTestId('pin-silas');
+    await pin.focus();
+    await page.keyboard.press('Enter');
+    const card = page.getByTestId('cabin-card');
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId('total')).toHaveText(eur(328));
+    await expect(card.getByRole('link', { name: 'Siųsti užklausą' })).toHaveAttribute('href', /cabin=silas.*|.*cabin=silas/);
+    await page.keyboard.press('Escape');
+    await expect(card).toBeHidden();
+    await expect(pin).toBeFocused();
+  });
+});
+
+test.describe('price calculator @price', () => {
+  test('nights, weekend+summer surcharges, cleaning and extras add up', async ({ page }) => {
+    await page.goto('nameliai/silas' + q());
+    const box = page.getByTestId('pricebox');
+    await expect(box.getByTestId('total')).toHaveText(eur(328)); // 2 × (109 + 20 + 20) + 30
+    await box.getByLabel(/Pirtis/).check();
+    await expect(box.getByTestId('total')).toHaveText(eur(388));
+    await box.getByLabel('Su šunimi').check();
+    await expect(box.getByTestId('total')).toHaveText(eur(418));
+  });
+  test('weekday off-season night has no surcharge', async ({ page }) => {
+    await page.goto('nameliai/rukas' + q({ in: '2027-03-02', out: '2027-03-03' }));
+    await expect(page.getByTestId('pricebox').getByTestId('total')).toHaveText(eur(119)); // 89 + 30
+  });
+  test('booked dates show a clear message instead of a price', async ({ page }) => {
+    await page.goto('nameliai/rukas' + q());
+    await expect(page.getByTestId('pricebox').getByTestId('breakdown')).toContainText('užimtas');
+  });
+});
+
+test.describe('cabin pages @cabin', () => {
+  for (const [slug, name] of [['rukas', 'Rūkas'], ['silas', 'Šilas'], ['krantas', 'Krantas'], ['liepa', 'Liepa'], ['toluma', 'Toluma']]) {
+    test(`${name}: title, specs, price table and enquiry link`, async ({ page }) => {
+      await page.goto(`nameliai/${slug}`);
+      await expect(page.locator('h1')).toHaveText(name);
+      await expect(page.getByTestId('specs').locator('div')).toHaveCount(10);
+      await expect(page.locator('.ptable tbody tr')).toHaveCount(2);
+      await expect(page.getByTestId('cabin-cta')).toHaveAttribute('href', new RegExp(`cabin=${slug}`));
+    });
+  }
+});
+
+test.describe('booking enquiry @booking-form', () => {
+  test('empty submit shows Lithuanian errors and nothing is sent', async ({ page }) => {
+    const requests = []; page.on('request', r => r.method() === 'POST' && requests.push(r));
+    await page.goto('uzklausa');
+    await page.getByTestId('submit').click();
+    await expect(page.getByTestId('form-error')).toBeVisible();
+    await expect(page.getByLabel('Vardas')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByTestId('success')).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+  });
+  test('booked cabin is refused with a helpful message', async ({ page }) => {
+    await page.goto('uzklausa' + q({ cabin: 'rukas' }));
+    await expect(page.getByTestId('avail-error')).toContainText('užimtas');
+  });
+  test('prefilled valid enquiry shows the total and the demo success', async ({ page }) => {
+    await page.goto('uzklausa' + q({ cabin: 'silas', sauna: '1' }));
+    await expect(page.getByTestId('summary').getByTestId('total')).toHaveText(eur(388));
+    await page.getByLabel('Vardas').fill('Testas');
+    await page.getByLabel('El. paštas').fill('testas@example.com');
+    await page.getByTestId('consent').check();
+    await page.getByTestId('submit').click();
+    await expect(page.getByTestId('form-success')).toBeVisible();
+    await expect(page.getByTestId('form-success')).toContainText('demonstracinė');
+  });
+  test('gift voucher needs an amount of at least 50 €', async ({ page }) => {
+    await page.goto('uzklausa');
+    await page.getByText('Dovanų kuponas').click();
+    await page.getByLabel('Kupono suma, €').fill('20');
+    await page.getByLabel('Vardas').fill('Testas');
+    await page.getByLabel(/Telefono numeris/).fill('+370 600 00000');
+    await page.getByTestId('consent').check();
+    await page.getByTestId('submit').click();
+    await expect(page.getByLabel('Kupono suma, €')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('Kupono suma, €').fill('100');
+    await page.getByTestId('submit').click();
+    await expect(page.getByTestId('form-success')).toBeVisible();
+  });
+});
+
+test.describe('comparison @compare', () => {
+  test('table lists all five cabins with capacity and price', async ({ page }) => {
+    await page.goto('./');
+    const rows = page.getByTestId('compare').locator('tbody tr');
+    await expect(rows).toHaveCount(5);
+    await expect(rows.filter({ hasText: 'Toluma' })).toContainText('189 €');
+  });
+});
+
+test.describe('conditions @conditions', () => {
+  test('all conditions are listed in one place', async ({ page }) => {
+    await page.goto('pries-atvykstant');
+    const c = page.getByTestId('conditions');
+    await expect(c.locator('dt')).toHaveCount(7);
+    await expect(c).toContainText('15:00');
+    await expect(c).toContainText('Atšaukimas');
+  });
+});
+
+test.describe('languages @i18n', () => {
+  test('switching language keeps the selected dates', async ({ page }, info) => {
+    await page.goto('nameliai/silas' + q());
+    if (info.project.name === 'mobile') await page.getByTestId('nav-toggle').click();
+    await page.getByTestId('lang-switch').click();
+    await expect(page).toHaveURL(/en\/cabins\/silas\?.*in=2027-06-11/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByTestId('pricebox').getByTestId('total')).toHaveText(/€328/);
+    await expect(page.locator('link[hreflang=lt]')).toHaveAttribute('href', /nameliai\/silas/);
+  });
+});
+
+test.describe('directions @directions', () => {
+  test('map loads only after a click', async ({ page }) => {
+    await page.goto('pries-atvykstant');
+    const map = page.getByTestId('map');
+    await expect(map.locator('iframe')).toHaveCount(0);
+    await map.getByRole('button', { name: 'Rodyti žemėlapį' }).click();
+    await expect(map.locator('iframe')).toHaveAttribute('src', /openstreetmap/);
+  });
+});
+
+test.describe('reduced motion @reduced-motion', () => {
+  test('plan lights and card appear without motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./' + q());
+    const td = await page.locator('#plan-silas .win').evaluate(el => parseFloat(getComputedStyle(el).transitionDuration));
+    expect(td).toBeLessThan(0.05);
+    await page.getByTestId('pin-silas').click();
+    const anim = await page.getByTestId('cabin-card').evaluate(el => el.getAnimations().map(a => a.effect.getTiming().duration));
+    expect(anim.every(d => d < 50)).toBe(true);
+  });
+});
