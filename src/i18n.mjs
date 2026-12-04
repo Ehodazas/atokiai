@@ -40,7 +40,7 @@ export const t = {
       errMissing: 'Pasirinkite abi datas.',
     },
     plan: {
-      h2: 'Teritorija',
+      h2: 'Tarp namelių – mažiausiai 100 metrų',
       intro: 'Ežeras – šiaurėje, privažiavimas – pietuose. Paspauskite namelį – pamatysite kainą ir pagrindinę informaciją.',
       note: 'Iliustracija, ne mastelis',
       legendFree: 'Laisvas', legendBooked: 'Užimtas', legendUnfit: 'Netinka pagal svečius',
@@ -66,11 +66,11 @@ export const t = {
       reassure: 'Tai užklausa – mokėti dabar nereikia.',
       night: 'naktis',
     },
-    cabinsH: 'Nameliai',
+    cabinsH: 'Nuo dviejų iki šešių svečių',
     cabinsIntro: 'Penki skirtingi nameliai: nuo mažo porai iki didelio kompanijai.',
     cabinsMeta: ['Nameliai – ATOKIAI', 'Penki skirtingi nameliai prie ežero: Rūkas, Šilas, Krantas, Liepa ir Toluma. Talpa, kainos ir kuo kiekvienas ypatingas.'],
     cabinsAll: 'Visi nameliai',
-    stay: { meta: ['Poilsis – pirtis, kubilas, valtis | ATOKIAI', 'Pirtis prie ežero, kubilas, valtis ir ką veikti skirtingais metų laikais.'], h1: 'Poilsis', lead: 'Pirtis prie vandens, kubilas vakarui, valtis rytui. Ir ką veikti bet kuriuo metų laiku.', seasonsH: 'Metų laikai', seasons: [['Vasara', 'Maudynės nuo lieptų, valtis, uogos pušyne.'], ['Ruduo', 'Grybai, rūkas virš ežero, pirtis tamsoje.'], ['Žiema', 'Krosnelė, pirtis ir eketė, jei ledas tvirtas.'], ['Pavasaris', 'Paukščiai nendrėse, tuščias ežeras, ilgi vakarai.']], more: 'Apie poilsį' },
+    stay: { meta: ['Poilsis – pirtis, kubilas, valtis | ATOKIAI', 'Pirtis prie ežero, kubilas, valtis ir ką veikti skirtingais metų laikais.'], h1: 'Poilsis', lead: 'Pirtis prie vandens, kubilas vakarui, valtis rytui. Ir ką veikti bet kuriuo metų laiku.', seasonsH: 'Metų laikai', saunaTubH: 'Pirtis ir kubilas', pathCap: 'Takas per pušyną prie ežero', sunsetCap: 'Rūkas virš ežero ryte', seasons: [['Vasara', 'Maudynės nuo lieptų, valtis, uogos pušyne.'], ['Ruduo', 'Grybai, rūkas virš ežero, pirtis tamsoje.'], ['Žiema', 'Krosnelė, pirtis ir eketė, jei ledas tvirtas.'], ['Pavasaris', 'Paukščiai nendrėse, tuščias ežeras, ilgi vakarai.']], more: 'Apie poilsį' },
     cal: { h: 'Užimtumas', prev: 'Ankstesnis mėnuo', next: 'Kitas mėnuo', booked: 'užimta', free: 'laisva', hint: 'Pasirinkite atvykimo, tada išvykimo dieną.', legendBooked: 'Užimta', legendSel: 'Jūsų datos' },
     facts: 'Trumpai',
     specs: { cap: 'Talpa', area: 'Plotas', bedrooms: 'Miegamieji', beds: 'Lovos', toWater: 'Iki vandens', toNeighbour: 'Iki artimiausio namelio', terrace: 'Terasa', material: 'Medžiagos', pets: 'Augintiniai', sauna: 'Pirtis' },
@@ -82,14 +82,14 @@ export const t = {
     place: {
       h: 'Vieta',
       p: ['Ežeras apsuptas pušyno ir beržynų. Nameliai pastatyti taip, kad iš terasos nesimatytų kaimynų: arčiausiai vienas kito stovi 100 m.', 'Vasarą – maudynės nuo lieptų ir valtis, rudenį – grybai pušyne, žiemą – pirtis ir eketė, jei ledas tvirtas.'],
-      caption: 'Lieptas prie bendros pirties',
+      caption: 'Pirtis ir kubilas pušyne',
     },
     extras: {
       h: 'Pirtis, kubilas, valtis',
       items: [
-        ['Pirtis prie ežero', 'Malkinė pirtis su lieptu. Užsakoma 3 valandoms – tuo metu ji tik jūsų.', '60 €'],
-        ['Kubilas', 'Medinis kubilas prie pirties. Užkuriame iš anksto, kad vakare būtų karštas.', '70 € / vakaras'],
-        ['Valtis', 'Irklinė valtis prie bendro liepto. Krantas turi savo valtį.', 'Įskaičiuota'],
+        ['Pirtis prie ežero', 'Statinės formos malkinė pirtis pušyne prie ežero. Užsakoma 3 valandoms – tuo metu ji tik jūsų.', '60 €'],
+        ['Kubilas', 'Medinis kubilas šalia pirties. Užkuriame iš anksto, kad vakare būtų karštas.', '70 € / vakaras'],
+        ['Valtis', 'Irklinė valtis prie nendryno, bendram naudojimui.', 'Įskaičiuota'],
       ],
     },
     know: {
@@ -105,6 +105,7 @@ export const t = {
       unique: 'Tik šiame namelyje', know: 'Gera žinoti', specsH: 'Specifikacija', otherH: 'Kiti nameliai',
       rooms: { bed: 'Miegamasis', bath: 'Vonia', entry: 'Įėjimas', living: 'Svetainė ir virtuvė' },
       prices: 'Kainos už naktį',
+      zoom: 'Padidinti nuotrauką', lbClose: 'Uždaryti', lbPrev: 'Ankstesnė nuotrauka', lbNext: 'Kita nuotrauka', lbLabel: 'Nuotraukų peržiūra',
     },
     before: {
       h1: 'Prieš atvykstant',
@@ -199,7 +200,7 @@ export const t = {
       errMissing: 'Choose both dates.',
     },
     plan: {
-      h2: 'Site plan',
+      h2: 'At least 100 metres between cabins',
       intro: 'The lake is to the north, the drive to the south. Tap a cabin to see its price and the essentials.',
       note: 'Illustration, not to scale',
       legendFree: 'Available', legendBooked: 'Booked', legendUnfit: 'Not suitable for your group',
@@ -225,11 +226,11 @@ export const t = {
       reassure: 'This is an enquiry – no payment now.',
       night: 'night',
     },
-    cabinsH: 'Cabins',
+    cabinsH: 'From two guests to six',
     cabinsIntro: 'Five different cabins, from a small one for two to a large one for a group.',
     cabinsMeta: ['Cabins – ATOKIAI', 'Five different lakeside cabins: Rūkas, Šilas, Krantas, Liepa and Toluma. Capacity, prices and what makes each one special.'],
     cabinsAll: 'All cabins',
-    stay: { meta: ['Your stay – sauna, hot tub, boat | ATOKIAI', 'A lakeside sauna, hot tub, rowing boat and what to do in every season.'], h1: 'Your stay', lead: 'A sauna by the water, a hot tub for the evening, a boat for the morning. And what to do in any season.', seasonsH: 'Seasons', seasons: [['Summer', 'Swimming from the jetties, the boat, berries in the pines.'], ['Autumn', 'Mushrooms, mist over the lake, the sauna after dark.'], ['Winter', 'The wood stove, the sauna and an ice hole when the ice is safe.'], ['Spring', 'Birds in the reeds, an empty lake, long evenings.']], more: 'About your stay' },
+    stay: { meta: ['Your stay – sauna, hot tub, boat | ATOKIAI', 'A lakeside sauna, hot tub, rowing boat and what to do in every season.'], h1: 'Your stay', lead: 'A sauna by the water, a hot tub for the evening, a boat for the morning. And what to do in any season.', seasonsH: 'Seasons', saunaTubH: 'Sauna and hot tub', pathCap: 'The path through the pines to the lake', sunsetCap: 'Mist over the lake in the morning', seasons: [['Summer', 'Swimming from the jetties, the boat, berries in the pines.'], ['Autumn', 'Mushrooms, mist over the lake, the sauna after dark.'], ['Winter', 'The wood stove, the sauna and an ice hole when the ice is safe.'], ['Spring', 'Birds in the reeds, an empty lake, long evenings.']], more: 'About your stay' },
     cal: { h: 'Availability', prev: 'Previous month', next: 'Next month', booked: 'booked', free: 'available', hint: 'Choose your check-in day, then your check-out day.', legendBooked: 'Booked', legendSel: 'Your dates' },
     facts: 'At a glance',
     specs: { cap: 'Sleeps', area: 'Floor area', bedrooms: 'Bedrooms', beds: 'Beds', toWater: 'To the water', toNeighbour: 'To the nearest cabin', terrace: 'Terrace', material: 'Materials', pets: 'Pets', sauna: 'Sauna' },
@@ -241,14 +242,14 @@ export const t = {
     place: {
       h: 'The place',
       p: ['The lake is surrounded by pine and birch forest. The cabins are placed so that you cannot see the neighbours from your terrace: the closest two are 100 m apart.', 'Summer means swimming from the jetties and the boat; autumn – mushrooms in the pines; winter – the sauna and an ice hole when the ice is safe.'],
-      caption: 'The jetty by the shared sauna',
+      caption: 'The sauna and hot tub in the pines',
     },
     extras: {
       h: 'Sauna, hot tub, boat',
       items: [
-        ['Lakeside sauna', 'A wood-fired sauna with a jetty. Booked for 3 hours – it is yours alone during that time.', '€60'],
-        ['Hot tub', 'A wooden hot tub by the sauna. We heat it in advance so it is hot by the evening.', '€70 / evening'],
-        ['Boat', 'A rowing boat at the shared jetty. Krantas has its own.', 'Included'],
+        ['Lakeside sauna', 'A wood-fired barrel sauna in the pines by the lake. Booked for 3 hours – it is yours alone during that time.', '€60'],
+        ['Hot tub', 'A wooden hot tub next to the sauna. We heat it in advance so it is hot by the evening.', '€70 / evening'],
+        ['Boat', 'A rowing boat by the reeds, shared by all guests.', 'Included'],
       ],
     },
     know: {
@@ -264,6 +265,7 @@ export const t = {
       unique: 'Only in this cabin', know: 'Good to know', specsH: 'Specification', otherH: 'Other cabins',
       rooms: { bed: 'Bedroom', bath: 'Bathroom', entry: 'Entry', living: 'Living and kitchen' },
       prices: 'Prices per night',
+      zoom: 'Enlarge photo', lbClose: 'Close', lbPrev: 'Previous photo', lbNext: 'Next photo', lbLabel: 'Photo viewer',
     },
     before: {
       h1: 'Before you arrive',

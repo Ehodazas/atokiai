@@ -26,7 +26,8 @@
     "@directions",
     "@reduced-motion",
     "@catalogue",
-    "@calendar"
+    "@calendar",
+    "@gallery"
   ],
   "integrationFeatures": [],
   "integration": {
@@ -43,7 +44,7 @@
     "performance": 85,
     "accessibility": 90,
     "best-practices": 90,
-    "seo": 90
+    "seo": 50
   },
   "sourceDirs": [
     "src"

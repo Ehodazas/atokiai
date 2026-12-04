@@ -11,7 +11,7 @@ const tones = ['#DCE1DE', '#D3D9D4', '#C9D1CC', '#E1E3DD', '#CED6D3'];
 
 const jobs = [
   ['hero-ezeras-plati', '21:9', '#D8DEDC'], ['hero-ezeras-siaura', '4:5', '#D8DEDC'],
-  ['bendri-pirtis', '3:2', '#D6DBD7'], ['bendri-kubilas', '4:5', '#D6DBD7'], ['bendri-valtis', '3:2', '#D6DBD7'],
+  ['bendri-pirtis', '3:2', '#D6DBD7'], ['bendri-kubilas', '4:5', '#D6DBD7'], ['bendri-valtis', '3:2', '#D6DBD7'], ['bendri-takas', '4:5', '#D6DBD7'], ['bendri-saulelydis', '3:2', '#D6DBD7'],
 ];
 cabins.forEach((c, ci) => shotNames.forEach((s, i) => jobs.push([`${c.slug}-0${i + 1}-${s}`, shotRatios[i], tones[ci]])));
 

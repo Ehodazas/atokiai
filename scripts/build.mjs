@@ -9,6 +9,9 @@ const OUT = 'dist';
 const cfg = JSON.parse(readFileSync('qa.config.json', 'utf8'));
 const BASE = cfg.basePath || '/';
 const imgs = existsSync('img/images.json') ? JSON.parse(readFileSync('img/images.json', 'utf8')) : {};
+// img/real.json (rašo scripts/photos.mjs): kurios nuotraukos tikros. Trūkstami kadrai nerodomi; be failo rodomi placeholderiai.
+const REAL = existsSync('img/real.json') ? new Set(JSON.parse(readFileSync('img/real.json', 'utf8'))) : null;
+const has = stem => !REAL || REAL.has(stem);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const href = p => BASE + p;
 const route = (lang, key, slug) => { const r = routes[lang][key]; return typeof r === 'function' ? r(slug) : r; };
@@ -20,12 +23,13 @@ const shot = (c, i) => `${c.slug}-0${i + 1}-${shotNames[i]}`;
 // ---------- Images ----------
 const srcset = (stem, fmt) => (imgs[stem]?.variants || []).filter(v => v.format === fmt).map(v => `${BASE}${v.file} ${v.width}w`).join(', ');
 const dims = stem => { const o = imgs[stem]?.original; return o ? [o.width, o.height] : [1200, 800]; };
+const full = stem => { const v = (imgs[stem]?.variants || []).filter(x => x.format === 'webp'); return v.length ? BASE + v.at(-1).file : ''; };
 const fallback = stem => { const v = (imgs[stem]?.variants || []).filter(x => x.format === 'webp'); return v.length ? BASE + (v.find(x => x.width >= 800) || v.at(-1)).file : ''; };
 function pic(stem, { alt, sizes = '100vw', eager = false, priority = false, cls = '' }) {
   const [w, h] = dims(stem);
   return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${srcset(stem, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${srcset(stem, 'webp')}" sizes="${sizes}"><img src="${fallback(stem)}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? '' : 'loading="lazy" '}decoding="async"${priority ? ' fetchpriority="high"' : ''}></picture>`;
 }
-const fig = (stem, alt, { sizes, cls = '', caption = true, eager, priority } = {}) =>
+const fig = (stem, alt, { sizes, cls = '', caption = true, eager, priority } = {}) => !has(stem) ? '' :
   `<figure class="${cls}">${pic(stem, { alt, sizes, eager, priority })}${caption ? `<figcaption class="caption">${alt}</figcaption>` : ''}</figure>`;
 function heroPic(alt) {
   const [mw, mh] = dims('hero-ezeras-siaura'), [dw, dh] = dims('hero-ezeras-plati');
@@ -50,7 +54,7 @@ const PATHS = [
   [[152, 226], [104, 190], [66, 162]],
   [[172, 300], [206, 236], [234, 156]],
 ];
-const KEEP = [...Object.entries(C).map(([s, [x, y]]) => [x, y, s === 'toluma' ? 52 : s === 'liepa' ? 34 : 30]), [138, 150, 24], [232, 318, 24], [352, 270, 16], [200, 512, 30]];
+const KEEP = [...Object.entries(C).map(([s, [x, y]]) => [x, y, s === 'toluma' ? 64 : s === 'liepa' ? 36 : 30]), [138, 150, 24], [236, 312, 30], [352, 270, 16], [200, 512, 30]];
 const LAKE = 'M0 0H400V110C372 124 340 104 302 116C266 128 252 140 222 138C190 136 160 122 128 128C96 134 70 148 40 142C22 138 10 130 0 128Z';
 const PINES = [[0, 168], [52, 168], [104, 186], [126, 234], [118, 300], [110, 360], [126, 420], [116, 482], [84, 522], [62, 560], [0, 560]];
 const BIRCH = [[282, 150], [336, 140], [400, 146], [400, 440], [362, 432], [340, 396], [318, 352], [300, 300], [290, 248], [278, 196]];
@@ -79,34 +83,33 @@ const poly = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + '
 const line = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 
 const M = 4.2;
-const ROOF = { rukas: '#2F3639', silas: '#9A938A', krantas: '#4B5355', liepa: '#93604A', toluma: '#272D30' };
-const ROT = { rukas: 0, silas: -12, krantas: 90, liepa: 0, toluma: 18 };
+const ROOF = { rukas: '#2F3639', silas: '#8A5A3C', krantas: '#9A7550', liepa: '#2E3431', toluma: '#34413A' };
+const ROT = { rukas: 90, silas: -12, krantas: 0, liepa: 0, toluma: 8 };
 function cabinShape(c) {
   const [cx, cy] = C[c.slug]; const w = c.size[0] * M, l = c.size[1] * M;
   const ridge = (x1, y1, x2, y2) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="ridge"/>`;
   const box = (x, y, bw, bh, fill) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(bw)}" height="${f1(bh)}" fill="${fill}"/>`;
   let body = '', under = '', win = '', ringBox = [-w / 2, -l / 2, w, l];
-  if (c.slug === 'rukas') { // steep gable, gable end to the lake, low deck
-    under = box(-w / 2 - 1, -l / 2 - 7, w + 2, 7, 'var(--deck)');
-    body = box(-w / 2, -l / 2, w, l, ROOF.rukas) + ridge(0, -l / 2, 0, l / 2);
-    win = `<rect class="win" x="${-w / 2 + 3}" y="${-l / 2 - 1.5}" width="${w - 6}" height="3"/>`;
-  } else if (c.slug === 'silas') { // shed roof, covered terrace to the west
-    under = box(-w / 2 - 7, -l / 2 + 3, 7, l - 6, 'var(--deck)');
-    body = box(-w / 2, -l / 2, w, l, ROOF.silas) + [1, 2, 3, 4].map(k => `<line x1="${f1(-w / 2 + k * w / 5)}" y1="${-l / 2}" x2="${f1(-w / 2 + k * w / 5)}" y2="${l / 2}" class="ridge ridge--seam"/>`).join('');
-    win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 4}" width="3" height="${l - 8}"/>`;
-  } else if (c.slug === 'krantas') { // long low gable on the waterline, deck + jetty + boat (local west = north after rotation)
-    under = box(-w / 2 - 9, -l / 2 + 2, 9, l - 4, 'var(--deck)') + box(-w / 2 - 34, l / 2 - 10, 26, 5, 'var(--deck)') + `<path d="M${-w / 2 - 30} ${l / 2 - 2}q6 5 14 0q-6 -5 -14 0z" class="boat"/>`;
+  if (c.slug === 'rukas') { // long low gable, terrace along the long side (local -x = south after rotation)
+    under = box(-w / 2 - 7, -l / 2 + 2, 7, l - 4, 'var(--deck)');
+    body = box(-w / 2, -l / 2, w, l, ROOF.rukas) + ridge(0, -l / 2, 0, l / 2) + box(-3, l / 2 - 14, 6, 5, '#C9D3D4');
+    win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 5}" width="3" height="${l - 10}"/>`;
+  } else if (c.slug === 'silas') { // timber gable, roof continues over an open terrace (west half)
+    body = box(-w / 2 - 10, -l / 2, w + 10, l, ROOF.silas) + ridge(-5, -l / 2, -5, l / 2) + box(-w / 2 - 10, -l / 2, 10, l, 'rgba(245,244,240,.18)');
+    ringBox = [-w / 2 - 10, -l / 2, w + 10, l];
+    win = `<rect class="win" x="${-w / 2 - 11.5}" y="${-l / 2 + 4}" width="3" height="${l - 8}"/>`;
+  } else if (c.slug === 'krantas') { // timber gable, glass gable end + deck to the lake (north), outdoor bath on the shore
+    under = box(-w / 2 - 4, -l / 2 - 9, w + 8, 9, 'var(--deck)') + `<ellipse cx="${w / 2 + 12}" cy="${-l / 2 - 10}" rx="6" ry="3.5" class="tub"/>`;
     body = box(-w / 2, -l / 2, w, l, ROOF.krantas) + ridge(0, -l / 2, 0, l / 2);
+    win = `<rect class="win" x="${-w / 2 + 2}" y="${-l / 2 - 1.5}" width="${w - 4}" height="3"/>`;
+  } else if (c.slug === 'liepa') { // small dark gable in the birches, glass doors to the south
+    body = box(-w / 2, -l / 2, w, l, ROOF.liepa) + ridge(0, -l / 2, 0, l / 2);
+    under = box(-w / 2 + 2, l / 2, w - 4, 5, 'var(--deck)');
+    win = `<rect class="win" x="${-w / 2 + 4}" y="${l / 2 - 1.5}" width="${w - 8}" height="3"/>`;
+  } else if (c.slug === 'toluma') { // long flat-roofed green cabin in the meadow, fire pit and hammock to the west
+    body = box(-w / 2, -l / 2, w, l, ROOF.toluma) + box(-w / 2 + 2, -l / 2 + 2, w - 4, l - 4, 'rgba(245,244,240,.06)');
+    under = `<circle cx="${-w / 2 - 22}" cy="-6" r="5" class="firepit"/><path d="M${-w / 2 - 30} ${l / 4}q8 5 16 0" class="hammock"/>`;
     win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 6}" width="3" height="${l - 12}"/>`;
-  } else if (c.slug === 'liepa') { // two equal gables, link, terrace to the south
-    const s = 4 * M, h = 6 * M; ringBox = [-s - 2, -h / 2, 2 * s + 4, h];
-    under = box(-s, h / 2, 2 * s, 6, 'var(--deck)');
-    body = box(-s - 2, -h / 2, s, h, ROOF.liepa) + box(2, -h / 2, s, h, ROOF.liepa) + box(-2, -h / 4, 4, h / 2, '#7C5040') + ridge(-s / 2 - 2, -h / 2, -s / 2 - 2, h / 2) + ridge(s / 2 + 2, -h / 2, s / 2 + 2, h / 2);
-    win = `<rect class="win" x="${-s + 2}" y="${h / 2 - 1.5}" width="${2 * s - 4}" height="3"/>`;
-  } else if (c.slug === 'toluma') { // long barn on the hill + own log sauna
-    body = box(-w / 2, -l / 2, w, l, ROOF.toluma) + ridge(0, -l / 2, 0, l / 2);
-    under = `<g transform="translate(${w / 2 + 16} ${l / 2 - 12})"><rect x="-6" y="-6" width="12" height="12" class="sauna"/><line x1="0" y1="-6" x2="0" y2="6" class="ridge"/></g>`;
-    win = `<rect class="win" x="${-w / 2 + 4}" y="${-l / 2 - 1.5}" width="${w - 8}" height="3"/>`;
   }
   const [rx, ry, rw, rh] = ringBox;
   return `<g class="cabin" id="plan-${c.slug}" data-cabin="${c.slug}" transform="translate(${cx} ${cy}) rotate(${ROT[c.slug]})">
@@ -131,8 +134,8 @@ function planSVG(lang, mini = null) {
   <g class="reeds">${reeds}</g>
   <g class="pines">${trees(PINE_T, 'pine')}</g>
   <g class="birches">${trees(BIRCH_T.concat(EDGE_T), 'birch')}</g>
-  <circle cx="236" cy="322" r="21" class="tshadow"/><circle cx="232" cy="318" r="20" class="linden"/><circle cx="232" cy="318" r="12" class="linden-in"/>
-  <g transform="translate(138 150)"><rect x="-3" y="-36" width="6" height="28" class="deck"/><rect x="-8" y="-8" width="16" height="16" class="sauna"/><line x1="0" y1="-8" x2="0" y2="8" class="ridge"/><circle cx="17" cy="5" r="6" class="tub"/></g>
+  <circle cx="242" cy="318" r="27" class="tshadow"/><circle cx="236" cy="312" r="26" class="linden"/><circle cx="236" cy="312" r="16" class="linden-in"/><circle cx="236" cy="312" r="7" class="linden-in"/>
+  <g transform="translate(138 152)"><rect x="-3" y="-38" width="6" height="26" class="deck"/><rect x="-6" y="-10" width="12" height="18" rx="6" class="sauna"/><path d="M-6 -4H6M-6 2H6" class="ridge"/><circle cx="15" cy="2" r="6" class="tub"/></g>
   ${cabins.map(cabinShape).join('')}
   <text x="200" y="546" class="plan__txt" text-anchor="middle">${esc(s.parking)}</text>
   <text x="146" y="178" class="plan__txt" text-anchor="middle">${esc(s.shared)}</text>
@@ -315,7 +318,7 @@ function catalogue(lang) {
   const s = t[lang];
   const meta = c => `<p class="cat__meta">${s.plan.persons(c.cap)}, ${c.area} m², ${s.card.from(c.base)} ${s.card.perNight}</p>`;
   const text = (c, h = 'h2') => `<div class="cat__text"><p class="kicker">${c[lang].kicker}</p><${h} class="cat__name"><a href="${link(lang, 'cabin', c.slug)}" data-keep>${c.name}</a></${h}><p>${c[lang].lead}</p>${meta(c)}</div>`;
-  const P = (c, i, sizes, lcp = false) => pic(shot(c, i), { alt: c[lang].caption[i], sizes, eager: lcp, priority: lcp });
+  const P = (c, i, sizes, lcp = false) => !has(shot(c, i)) ? '' : pic(shot(c, i), { alt: c[lang].caption[i], sizes, eager: lcp, priority: lcp });
   const [r, si, k, l, to] = cabins;
   const body = `
 <div class="wrap cat__head"><h1>${s.nav.cabins}</h1><p class="lead">${s.cabinsIntro}</p></div>
@@ -334,12 +337,11 @@ function stayPage(lang) {
   const item = ([h, d, p]) => `<h2>${h}</h2><p>${d}</p><p class="stay__price">${p}</p>`;
   const body = `
 <div class="wrap stay__head"><h1>${st.h1}</h1><p class="lead">${st.lead}</p></div>
-<section class="stay stay--sauna" aria-label="${sa[0]}"><div class="wrap stay__grid">${fig('bendri-pirtis', s.place.caption, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'stay__fig', eager: true, priority: true })}<div class="stay__text">${item(sa)}</div></div></section>
-<section class="stay stay--tub" aria-label="${tu[0]}"><div class="wrap stay__grid"><div class="stay__text">${item(tu)}</div>${fig('bendri-kubilas', tu[0], { sizes: '(min-width: 900px) 34vw, 100vw', cls: 'stay__fig' })}</div></section>
+<section class="stay stay--sauna" aria-labelledby="st-sauna"><div class="wrap stay__grid">${fig('bendri-pirtis', s.place.caption, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'stay__fig', eager: true, priority: true })}<div class="stay__text"><h2 id="st-sauna">${st.saunaTubH}</h2>${[sa, tu].map(([h, d, p]) => `<h3>${h}</h3><p>${d}</p><p class="stay__price">${p}</p>`).join('')}</div></div></section>
 <section class="stay stay--boat" aria-label="${bo[0]}"><div class="wrap stay__grid">${fig('bendri-valtis', bo[0], { sizes: '(min-width: 900px) 66vw, 100vw', cls: 'stay__fig' })}<div class="stay__text">${item(bo)}</div></div></section>
 <section class="seasons" aria-labelledby="seasons-h"><div class="wrap"><h2 id="seasons-h">${st.seasonsH}</h2>
   <dl class="seasons__list">${st.seasons.map(([h, d]) => `<div><dt>${h}</dt><dd>${d}</dd></div>`).join('')}</dl>
-  <div class="place-text">${s.place.p.map(p => `<p>${p}</p>`).join('')}</div></div></section>
+  <div class="place">${fig('bendri-saulelydis', st.sunsetCap, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'place__fig' })}<div class="place-text">${s.place.p.map(p => `<p>${p}</p>`).join('')}</div>${fig('bendri-takas', st.pathCap, { sizes: '(min-width: 900px) 28vw, 70vw', cls: 'place__path' })}</div></div></section>
 ${knowBlock(lang)}`;
   return layout({ lang, title: st.meta[0], desc: st.meta[1], body, current: 'stay', alt: { lt: route('lt', 'stay'), en: route('en', 'stay') } });
 }
@@ -347,7 +349,8 @@ ${knowBlock(lang)}`;
 // ---------- Cabin article ----------
 function cabinPage(lang, c) {
   const s = t[lang]; const L = c[lang]; const cp = s.cabinPage;
-  const F = (i, cls, sizes) => fig(shot(c, i), L.caption[i], { sizes, cls: `art__fig ${cls}` });
+  const zoom = i => { const st = shot(c, i); const [w, h] = dims(st); return `<button type="button" class="zoom" data-zoom="${i}" data-full="${full(st)}" data-w="${w}" data-h="${h}" data-caption="${esc(L.caption[i])}" aria-label="${cp.zoom}: ${esc(L.caption[i])}"><span aria-hidden="true">+</span></button>`; };
+  const F = (i, cls, sizes) => !has(shot(c, i)) ? '' : `<figure class="art__fig ${cls} gal">${pic(shot(c, i), { alt: L.caption[i], sizes })}${zoom(i)}<figcaption class="caption">${L.caption[i]}</figcaption></figure>`;
   const body = `
 <article class="cabin" data-cabin-page="${c.slug}">
   <header class="wrap cabin__head">
@@ -356,7 +359,7 @@ function cabinPage(lang, c) {
     <h1 class="cabin__name">${c.name}</h1>
     <p class="cabin__lead">${L.lead}</p>
   </header>
-  ${fig(shot(c, 0), L.caption[0], { cls: 'cabin__cover', eager: true, priority: true })}
+  <figure class="cabin__cover gal">${pic(shot(c, 0), { alt: L.caption[0], eager: true, priority: true })}${zoom(0)}<figcaption class="caption">${L.caption[0]}</figcaption></figure>
   <div class="wrap cabin__grid">
     <div class="cabin__main">
       <p class="cabin__story">${L.story}</p>
@@ -390,6 +393,8 @@ function cabinPage(lang, c) {
   </div>
   <nav class="wrap others" aria-labelledby="others-h"><h2 id="others-h">${cp.otherH}</h2><ul>${cabins.filter(o => o !== c).map(o => `<li><a href="${link(lang, 'cabin', o.slug)}" data-keep><span class="others__name">${o.name}</span><span class="muted">${o[lang].kicker}</span></a></li>`).join('')}</ul></nav>
 </article>
+<dialog class="lb" data-testid="lightbox" aria-label="${cp.lbLabel}"><figure class="lb__fig"><img class="lb__img" alt=""><figcaption class="lb__cap"></figcaption></figure><p class="lb__count" aria-live="polite"></p>
+  <button type="button" class="lb__btn lb__close" data-lb="close" aria-label="${cp.lbClose}">×</button><button type="button" class="lb__btn lb__prev" data-lb="-1" aria-label="${cp.lbPrev}">‹</button><button type="button" class="lb__btn lb__next" data-lb="1" aria-label="${cp.lbNext}">›</button></dialog>
 <div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum" data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</p><a class="btn btn--small" data-enquiry-link href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a></div>`;
   const [title, desc] = s.meta.cabin(c);
   return layout({ lang, title, desc, body, current: 'cabin', alt: { lt: route('lt', 'cabin', c.slug), en: route('en', 'cabin', c.slug) } });

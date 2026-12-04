@@ -2,305 +2,463 @@
   "bendri-kubilas": {
     "original": {
       "file": "img/src/bendri-kubilas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 1601
     },
     "variants": [
       {
         "file": "img/bendri-kubilas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 320,
+        "kb": 11
       },
       {
         "file": "img/bendri-kubilas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 320,
+        "kb": 16
       },
       {
         "file": "img/bendri-kubilas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 1
+        "height": 534,
+        "kb": 27
       },
       {
         "file": "img/bendri-kubilas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 534,
+        "kb": 42
       },
       {
         "file": "img/bendri-kubilas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 801,
+        "kb": 56
       },
       {
         "file": "img/bendri-kubilas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 801,
+        "kb": 86
+      },
+      {
+        "file": "img/bendri-kubilas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 1067,
+        "kb": 89
+      },
+      {
+        "file": "img/bendri-kubilas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 1067,
+        "kb": 131
       }
     ]
   },
   "bendri-pirtis": {
     "original": {
       "file": "img/src/bendri-pirtis.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 4267
     },
     "variants": [
       {
         "file": "img/bendri-pirtis-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 853,
+        "kb": 53
       },
       {
         "file": "img/bendri-pirtis-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 853,
+        "kb": 97
       },
       {
         "file": "img/bendri-pirtis-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1422,
+        "kb": 147
       },
       {
         "file": "img/bendri-pirtis-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1422,
+        "kb": 270
       },
       {
         "file": "img/bendri-pirtis-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 2
+        "height": 2134,
+        "kb": 344
       },
       {
         "file": "img/bendri-pirtis-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 2134,
+        "kb": 623
       },
       {
         "file": "img/bendri-pirtis-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2845,
+        "kb": 586
       },
       {
         "file": "img/bendri-pirtis-1600.webp",
         "format": "webp",
         "width": 1600,
+        "height": 2845,
+        "kb": 1050
+      }
+    ]
+  },
+  "bendri-saulelydis": {
+    "original": {
+      "file": "img/src/bendri-saulelydis.jpg",
+      "width": 2400,
+      "height": 1600
+    },
+    "variants": [
+      {
+        "file": "img/bendri-saulelydis-480.avif",
+        "format": "avif",
+        "width": 480,
+        "height": 320,
+        "kb": 14
+      },
+      {
+        "file": "img/bendri-saulelydis-480.webp",
+        "format": "webp",
+        "width": 480,
+        "height": 320,
+        "kb": 21
+      },
+      {
+        "file": "img/bendri-saulelydis-800.avif",
+        "format": "avif",
+        "width": 800,
+        "height": 533,
+        "kb": 38
+      },
+      {
+        "file": "img/bendri-saulelydis-800.webp",
+        "format": "webp",
+        "width": 800,
+        "height": 533,
+        "kb": 58
+      },
+      {
+        "file": "img/bendri-saulelydis-1200.avif",
+        "format": "avif",
+        "width": 1200,
+        "height": 800,
+        "kb": 83
+      },
+      {
+        "file": "img/bendri-saulelydis-1200.webp",
+        "format": "webp",
+        "width": 1200,
+        "height": 800,
+        "kb": 130
+      },
+      {
+        "file": "img/bendri-saulelydis-1600.avif",
+        "format": "avif",
+        "width": 1600,
         "height": 1067,
-        "kb": 5
+        "kb": 138
+      },
+      {
+        "file": "img/bendri-saulelydis-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 1067,
+        "kb": 216
+      }
+    ]
+  },
+  "bendri-takas": {
+    "original": {
+      "file": "img/src/bendri-takas.jpg",
+      "width": 2400,
+      "height": 3600
+    },
+    "variants": [
+      {
+        "file": "img/bendri-takas-480.avif",
+        "format": "avif",
+        "width": 480,
+        "height": 720,
+        "kb": 37
+      },
+      {
+        "file": "img/bendri-takas-480.webp",
+        "format": "webp",
+        "width": 480,
+        "height": 720,
+        "kb": 69
+      },
+      {
+        "file": "img/bendri-takas-800.avif",
+        "format": "avif",
+        "width": 800,
+        "height": 1200,
+        "kb": 105
+      },
+      {
+        "file": "img/bendri-takas-800.webp",
+        "format": "webp",
+        "width": 800,
+        "height": 1200,
+        "kb": 200
+      },
+      {
+        "file": "img/bendri-takas-1200.avif",
+        "format": "avif",
+        "width": 1200,
+        "height": 1800,
+        "kb": 233
+      },
+      {
+        "file": "img/bendri-takas-1200.webp",
+        "format": "webp",
+        "width": 1200,
+        "height": 1800,
+        "kb": 442
+      },
+      {
+        "file": "img/bendri-takas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 386
+      },
+      {
+        "file": "img/bendri-takas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 715
       }
     ]
   },
   "bendri-valtis": {
     "original": {
       "file": "img/src/bendri-valtis.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3596
     },
     "variants": [
       {
         "file": "img/bendri-valtis-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 719,
+        "kb": 19
       },
       {
         "file": "img/bendri-valtis-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 719,
+        "kb": 27
       },
       {
         "file": "img/bendri-valtis-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1199,
+        "kb": 40
       },
       {
         "file": "img/bendri-valtis-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1199,
+        "kb": 54
       },
       {
         "file": "img/bendri-valtis-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 2
+        "height": 1798,
+        "kb": 71
       },
       {
         "file": "img/bendri-valtis-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1798,
+        "kb": 96
       },
       {
         "file": "img/bendri-valtis-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2397,
+        "kb": 106
       },
       {
         "file": "img/bendri-valtis-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 5
+        "height": 2397,
+        "kb": 138
       }
     ]
   },
   "hero-ezeras-plati": {
     "original": {
       "file": "img/src/hero-ezeras-plati.jpg",
-      "width": 2520,
-      "height": 1080
+      "width": 2400,
+      "height": 1600
     },
     "variants": [
       {
         "file": "img/hero-ezeras-plati-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 206,
-        "kb": 1
+        "height": 320,
+        "kb": 8
       },
       {
         "file": "img/hero-ezeras-plati-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 206,
-        "kb": 1
+        "height": 320,
+        "kb": 11
       },
       {
         "file": "img/hero-ezeras-plati-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 343,
-        "kb": 2
+        "height": 533,
+        "kb": 19
       },
       {
         "file": "img/hero-ezeras-plati-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 343,
-        "kb": 2
+        "height": 533,
+        "kb": 29
       },
       {
         "file": "img/hero-ezeras-plati-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 514,
-        "kb": 2
+        "height": 800,
+        "kb": 41
       },
       {
         "file": "img/hero-ezeras-plati-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 514,
-        "kb": 3
+        "height": 800,
+        "kb": 62
       },
       {
         "file": "img/hero-ezeras-plati-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 686,
-        "kb": 3
+        "height": 1067,
+        "kb": 69
       },
       {
         "file": "img/hero-ezeras-plati-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 686,
-        "kb": 5
+        "height": 1067,
+        "kb": 100
       }
     ]
   },
   "hero-ezeras-siaura": {
     "original": {
       "file": "img/src/hero-ezeras-siaura.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 1600
     },
     "variants": [
       {
         "file": "img/hero-ezeras-siaura-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 320,
+        "kb": 8
       },
       {
         "file": "img/hero-ezeras-siaura-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 320,
+        "kb": 11
       },
       {
         "file": "img/hero-ezeras-siaura-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 533,
+        "kb": 19
       },
       {
         "file": "img/hero-ezeras-siaura-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 533,
+        "kb": 29
       },
       {
         "file": "img/hero-ezeras-siaura-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 800,
+        "kb": 41
       },
       {
         "file": "img/hero-ezeras-siaura-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 6
+        "height": 800,
+        "kb": 62
+      },
+      {
+        "file": "img/hero-ezeras-siaura-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 1067,
+        "kb": 69
+      },
+      {
+        "file": "img/hero-ezeras-siaura-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 1067,
+        "kb": 100
       }
     ]
   },
   "krantas-01-eksterjeras": {
     "original": {
       "file": "img/src/krantas-01-eksterjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 1600
     },
     "variants": [
       {
@@ -308,121 +466,121 @@
         "format": "avif",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 22
       },
       {
         "file": "img/krantas-01-eksterjeras-480.webp",
         "format": "webp",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 38
       },
       {
         "file": "img/krantas-01-eksterjeras-800.avif",
         "format": "avif",
         "width": 800,
         "height": 533,
-        "kb": 2
+        "kb": 58
       },
       {
         "file": "img/krantas-01-eksterjeras-800.webp",
         "format": "webp",
         "width": 800,
         "height": 533,
-        "kb": 3
+        "kb": 102
       },
       {
         "file": "img/krantas-01-eksterjeras-1200.avif",
         "format": "avif",
         "width": 1200,
         "height": 800,
-        "kb": 3
+        "kb": 127
       },
       {
         "file": "img/krantas-01-eksterjeras-1200.webp",
         "format": "webp",
         "width": 1200,
         "height": 800,
-        "kb": 4
+        "kb": 224
       },
       {
         "file": "img/krantas-01-eksterjeras-1600.avif",
         "format": "avif",
         "width": 1600,
         "height": 1067,
-        "kb": 4
+        "kb": 208
       },
       {
         "file": "img/krantas-01-eksterjeras-1600.webp",
         "format": "webp",
         "width": 1600,
         "height": 1067,
-        "kb": 6
+        "kb": 370
       }
     ]
   },
   "krantas-02-terasa": {
     "original": {
       "file": "img/src/krantas-02-terasa.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/krantas-02-terasa-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 40
       },
       {
         "file": "img/krantas-02-terasa-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 73
       },
       {
         "file": "img/krantas-02-terasa-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 92
       },
       {
         "file": "img/krantas-02-terasa-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 173
       },
       {
         "file": "img/krantas-02-terasa-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1800,
+        "kb": 182
       },
       {
         "file": "img/krantas-02-terasa-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1800,
+        "kb": 367
       },
       {
         "file": "img/krantas-02-terasa-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2400,
+        "kb": 310
       },
       {
         "file": "img/krantas-02-terasa-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2400,
+        "kb": 627
       }
     ]
   },
@@ -545,167 +703,195 @@
   "krantas-05-detale": {
     "original": {
       "file": "img/src/krantas-05-detale.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3682
     },
     "variants": [
       {
         "file": "img/krantas-05-detale-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 736,
+        "kb": 37
       },
       {
         "file": "img/krantas-05-detale-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 736,
+        "kb": 63
       },
       {
         "file": "img/krantas-05-detale-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 1
+        "height": 1227,
+        "kb": 96
       },
       {
         "file": "img/krantas-05-detale-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1227,
+        "kb": 167
       },
       {
         "file": "img/krantas-05-detale-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1841,
+        "kb": 200
       },
       {
         "file": "img/krantas-05-detale-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1841,
+        "kb": 363
+      },
+      {
+        "file": "img/krantas-05-detale-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2455,
+        "kb": 329
+      },
+      {
+        "file": "img/krantas-05-detale-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2455,
+        "kb": 604
       }
     ]
   },
   "krantas-06-langas": {
     "original": {
       "file": "img/src/krantas-06-langas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/krantas-06-langas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 26
       },
       {
         "file": "img/krantas-06-langas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 46
       },
       {
         "file": "img/krantas-06-langas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 1
+        "height": 1200,
+        "kb": 59
       },
       {
         "file": "img/krantas-06-langas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 102
       },
       {
         "file": "img/krantas-06-langas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 117
       },
       {
         "file": "img/krantas-06-langas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1800,
+        "kb": 219
+      },
+      {
+        "file": "img/krantas-06-langas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 213
+      },
+      {
+        "file": "img/krantas-06-langas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 391
       }
     ]
   },
   "liepa-01-eksterjeras": {
     "original": {
       "file": "img/src/liepa-01-eksterjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3200
     },
     "variants": [
       {
         "file": "img/liepa-01-eksterjeras-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 640,
+        "kb": 35
       },
       {
         "file": "img/liepa-01-eksterjeras-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 640,
+        "kb": 62
       },
       {
         "file": "img/liepa-01-eksterjeras-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1067,
+        "kb": 92
       },
       {
         "file": "img/liepa-01-eksterjeras-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1067,
+        "kb": 161
       },
       {
         "file": "img/liepa-01-eksterjeras-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1600,
+        "kb": 195
       },
       {
         "file": "img/liepa-01-eksterjeras-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1600,
+        "kb": 340
       },
       {
         "file": "img/liepa-01-eksterjeras-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2133,
+        "kb": 310
       },
       {
         "file": "img/liepa-01-eksterjeras-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 7
+        "height": 2133,
+        "kb": 548
       }
     ]
   },
@@ -777,65 +963,65 @@
   "liepa-03-interjeras": {
     "original": {
       "file": "img/src/liepa-03-interjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3000
     },
     "variants": [
       {
         "file": "img/liepa-03-interjeras-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 600,
+        "kb": 12
       },
       {
         "file": "img/liepa-03-interjeras-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 600,
+        "kb": 18
       },
       {
         "file": "img/liepa-03-interjeras-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1000,
+        "kb": 30
       },
       {
         "file": "img/liepa-03-interjeras-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1000,
+        "kb": 43
       },
       {
         "file": "img/liepa-03-interjeras-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1500,
+        "kb": 62
       },
       {
         "file": "img/liepa-03-interjeras-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1500,
+        "kb": 88
       },
       {
         "file": "img/liepa-03-interjeras-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2000,
+        "kb": 100
       },
       {
         "file": "img/liepa-03-interjeras-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2000,
+        "kb": 140
       }
     ]
   },
@@ -995,8 +1181,8 @@
   "rukas-01-eksterjeras": {
     "original": {
       "file": "img/src/rukas-01-eksterjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 1600
     },
     "variants": [
       {
@@ -1004,347 +1190,389 @@
         "format": "avif",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 15
       },
       {
         "file": "img/rukas-01-eksterjeras-480.webp",
         "format": "webp",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 25
       },
       {
         "file": "img/rukas-01-eksterjeras-800.avif",
         "format": "avif",
         "width": 800,
         "height": 533,
-        "kb": 2
+        "kb": 39
       },
       {
         "file": "img/rukas-01-eksterjeras-800.webp",
         "format": "webp",
         "width": 800,
         "height": 533,
-        "kb": 2
+        "kb": 69
       },
       {
         "file": "img/rukas-01-eksterjeras-1200.avif",
         "format": "avif",
         "width": 1200,
         "height": 800,
-        "kb": 3
+        "kb": 84
       },
       {
         "file": "img/rukas-01-eksterjeras-1200.webp",
         "format": "webp",
         "width": 1200,
         "height": 800,
-        "kb": 4
+        "kb": 154
       },
       {
         "file": "img/rukas-01-eksterjeras-1600.avif",
         "format": "avif",
         "width": 1600,
         "height": 1067,
-        "kb": 3
+        "kb": 138
       },
       {
         "file": "img/rukas-01-eksterjeras-1600.webp",
         "format": "webp",
         "width": 1600,
         "height": 1067,
-        "kb": 6
+        "kb": 253
       }
     ]
   },
   "rukas-02-terasa": {
     "original": {
       "file": "img/src/rukas-02-terasa.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/rukas-02-terasa-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 30
       },
       {
         "file": "img/rukas-02-terasa-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 51
       },
       {
         "file": "img/rukas-02-terasa-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 79
       },
       {
         "file": "img/rukas-02-terasa-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 133
       },
       {
         "file": "img/rukas-02-terasa-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1800,
+        "kb": 163
       },
       {
         "file": "img/rukas-02-terasa-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1800,
+        "kb": 276
       },
       {
         "file": "img/rukas-02-terasa-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2400,
+        "kb": 257
       },
       {
         "file": "img/rukas-02-terasa-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2400,
+        "kb": 429
       }
     ]
   },
   "rukas-03-interjeras": {
     "original": {
       "file": "img/src/rukas-03-interjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3671
     },
     "variants": [
       {
         "file": "img/rukas-03-interjeras-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 734,
+        "kb": 14
       },
       {
         "file": "img/rukas-03-interjeras-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 734,
+        "kb": 22
       },
       {
         "file": "img/rukas-03-interjeras-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1224,
+        "kb": 33
       },
       {
         "file": "img/rukas-03-interjeras-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1224,
+        "kb": 54
       },
       {
         "file": "img/rukas-03-interjeras-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1836,
+        "kb": 81
       },
       {
         "file": "img/rukas-03-interjeras-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1836,
+        "kb": 141
       },
       {
         "file": "img/rukas-03-interjeras-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2447,
+        "kb": 163
       },
       {
         "file": "img/rukas-03-interjeras-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2447,
+        "kb": 281
       }
     ]
   },
   "rukas-04-miegamasis": {
     "original": {
       "file": "img/src/rukas-04-miegamasis.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/rukas-04-miegamasis-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 13
       },
       {
         "file": "img/rukas-04-miegamasis-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 19
       },
       {
         "file": "img/rukas-04-miegamasis-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 1200,
+        "kb": 32
       },
       {
         "file": "img/rukas-04-miegamasis-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 53
       },
       {
         "file": "img/rukas-04-miegamasis-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 86
       },
       {
         "file": "img/rukas-04-miegamasis-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 6
+        "height": 1800,
+        "kb": 158
+      },
+      {
+        "file": "img/rukas-04-miegamasis-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 187
+      },
+      {
+        "file": "img/rukas-04-miegamasis-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 336
       }
     ]
   },
   "rukas-05-detale": {
     "original": {
       "file": "img/src/rukas-05-detale.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/rukas-05-detale-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 17
       },
       {
         "file": "img/rukas-05-detale-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 24
       },
       {
         "file": "img/rukas-05-detale-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 1200,
+        "kb": 38
       },
       {
         "file": "img/rukas-05-detale-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 56
       },
       {
         "file": "img/rukas-05-detale-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 79
       },
       {
         "file": "img/rukas-05-detale-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1800,
+        "kb": 117
+      },
+      {
+        "file": "img/rukas-05-detale-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 132
+      },
+      {
+        "file": "img/rukas-05-detale-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 195
       }
     ]
   },
   "rukas-06-langas": {
     "original": {
       "file": "img/src/rukas-06-langas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3419
     },
     "variants": [
       {
         "file": "img/rukas-06-langas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 684,
+        "kb": 15
       },
       {
         "file": "img/rukas-06-langas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 684,
+        "kb": 21
       },
       {
         "file": "img/rukas-06-langas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 1140,
+        "kb": 45
       },
       {
         "file": "img/rukas-06-langas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1140,
+        "kb": 70
       },
       {
         "file": "img/rukas-06-langas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1710,
+        "kb": 130
       },
       {
         "file": "img/rukas-06-langas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1710,
+        "kb": 223
+      },
+      {
+        "file": "img/rukas-06-langas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2279,
+        "kb": 267
+      },
+      {
+        "file": "img/rukas-06-langas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2279,
+        "kb": 449
       }
     ]
   },
   "silas-01-eksterjeras": {
     "original": {
       "file": "img/src/silas-01-eksterjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 1600
     },
     "variants": [
       {
@@ -1352,121 +1580,121 @@
         "format": "avif",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 21
       },
       {
         "file": "img/silas-01-eksterjeras-480.webp",
         "format": "webp",
         "width": 480,
         "height": 320,
-        "kb": 1
+        "kb": 38
       },
       {
         "file": "img/silas-01-eksterjeras-800.avif",
         "format": "avif",
         "width": 800,
         "height": 533,
-        "kb": 2
+        "kb": 53
       },
       {
         "file": "img/silas-01-eksterjeras-800.webp",
         "format": "webp",
         "width": 800,
         "height": 533,
-        "kb": 2
+        "kb": 96
       },
       {
         "file": "img/silas-01-eksterjeras-1200.avif",
         "format": "avif",
         "width": 1200,
         "height": 800,
-        "kb": 3
+        "kb": 115
       },
       {
         "file": "img/silas-01-eksterjeras-1200.webp",
         "format": "webp",
         "width": 1200,
         "height": 800,
-        "kb": 4
+        "kb": 210
       },
       {
         "file": "img/silas-01-eksterjeras-1600.avif",
         "format": "avif",
         "width": 1600,
         "height": 1067,
-        "kb": 3
+        "kb": 191
       },
       {
         "file": "img/silas-01-eksterjeras-1600.webp",
         "format": "webp",
         "width": 1600,
         "height": 1067,
-        "kb": 6
+        "kb": 343
       }
     ]
   },
   "silas-02-terasa": {
     "original": {
       "file": "img/src/silas-02-terasa.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/silas-02-terasa-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 46
       },
       {
         "file": "img/silas-02-terasa-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 84
       },
       {
         "file": "img/silas-02-terasa-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 125
       },
       {
         "file": "img/silas-02-terasa-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 222
       },
       {
         "file": "img/silas-02-terasa-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 2
+        "height": 1800,
+        "kb": 268
       },
       {
         "file": "img/silas-02-terasa-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1800,
+        "kb": 483
       },
       {
         "file": "img/silas-02-terasa-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2400,
+        "kb": 440
       },
       {
         "file": "img/silas-02-terasa-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2400,
+        "kb": 774
       }
     ]
   },
@@ -1691,130 +1919,130 @@
   "toluma-01-eksterjeras": {
     "original": {
       "file": "img/src/toluma-01-eksterjeras.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/toluma-01-eksterjeras-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 17
       },
       {
         "file": "img/toluma-01-eksterjeras-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 26
       },
       {
         "file": "img/toluma-01-eksterjeras-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 41
       },
       {
         "file": "img/toluma-01-eksterjeras-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 62
       },
       {
         "file": "img/toluma-01-eksterjeras-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 3
+        "height": 1800,
+        "kb": 78
       },
       {
         "file": "img/toluma-01-eksterjeras-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1800,
+        "kb": 122
       },
       {
         "file": "img/toluma-01-eksterjeras-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2400,
+        "kb": 122
       },
       {
         "file": "img/toluma-01-eksterjeras-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2400,
+        "kb": 186
       }
     ]
   },
   "toluma-02-terasa": {
     "original": {
       "file": "img/src/toluma-02-terasa.jpg",
-      "width": 1800,
-      "height": 1200
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/toluma-02-terasa-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 14
       },
       {
         "file": "img/toluma-02-terasa-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 320,
-        "kb": 1
+        "height": 720,
+        "kb": 19
       },
       {
         "file": "img/toluma-02-terasa-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 32
       },
       {
         "file": "img/toluma-02-terasa-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 533,
-        "kb": 2
+        "height": 1200,
+        "kb": 44
       },
       {
         "file": "img/toluma-02-terasa-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 800,
-        "kb": 2
+        "height": 1800,
+        "kb": 62
       },
       {
         "file": "img/toluma-02-terasa-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 800,
-        "kb": 4
+        "height": 1800,
+        "kb": 90
       },
       {
         "file": "img/toluma-02-terasa-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 1067,
-        "kb": 3
+        "height": 2400,
+        "kb": 98
       },
       {
         "file": "img/toluma-02-terasa-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 1067,
-        "kb": 6
+        "height": 2400,
+        "kb": 140
       }
     ]
   },
@@ -1886,153 +2114,195 @@
   "toluma-04-miegamasis": {
     "original": {
       "file": "img/src/toluma-04-miegamasis.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/toluma-04-miegamasis-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 11
       },
       {
         "file": "img/toluma-04-miegamasis-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 15
       },
       {
         "file": "img/toluma-04-miegamasis-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 1200,
+        "kb": 21
       },
       {
         "file": "img/toluma-04-miegamasis-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 29
       },
       {
         "file": "img/toluma-04-miegamasis-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 37
       },
       {
         "file": "img/toluma-04-miegamasis-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 6
+        "height": 1800,
+        "kb": 52
+      },
+      {
+        "file": "img/toluma-04-miegamasis-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 57
+      },
+      {
+        "file": "img/toluma-04-miegamasis-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 78
       }
     ]
   },
   "toluma-05-detale": {
     "original": {
       "file": "img/src/toluma-05-detale.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/toluma-05-detale-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 9
       },
       {
         "file": "img/toluma-05-detale-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 12
       },
       {
         "file": "img/toluma-05-detale-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 1
+        "height": 1200,
+        "kb": 19
       },
       {
         "file": "img/toluma-05-detale-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 25
       },
       {
         "file": "img/toluma-05-detale-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 33
       },
       {
         "file": "img/toluma-05-detale-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1800,
+        "kb": 45
+      },
+      {
+        "file": "img/toluma-05-detale-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 51
+      },
+      {
+        "file": "img/toluma-05-detale-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 68
       }
     ]
   },
   "toluma-06-langas": {
     "original": {
       "file": "img/src/toluma-06-langas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 3600
     },
     "variants": [
       {
         "file": "img/toluma-06-langas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 21
       },
       {
         "file": "img/toluma-06-langas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 720,
+        "kb": 30
       },
       {
         "file": "img/toluma-06-langas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 1200,
+        "kb": 52
       },
       {
         "file": "img/toluma-06-langas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 1200,
+        "kb": 73
       },
       {
         "file": "img/toluma-06-langas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1800,
+        "kb": 105
       },
       {
         "file": "img/toluma-06-langas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1800,
+        "kb": 151
+      },
+      {
+        "file": "img/toluma-06-langas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 2400,
+        "kb": 169
+      },
+      {
+        "file": "img/toluma-06-langas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 2400,
+        "kb": 242
       }
     ]
   }

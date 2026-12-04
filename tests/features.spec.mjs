@@ -243,3 +243,21 @@ test.describe('reduced motion @reduced-motion', () => {
     expect(anim.every(d => d < 50)).toBe(true);
   });
 });
+
+test.describe('cabin gallery @gallery', () => {
+  test('photo opens enlarged, arrows switch, Escape closes and returns focus', async ({ page }) => {
+    await page.goto('nameliai/rukas');
+    const btn = page.locator('.zoom[data-zoom="2"]');
+    await btn.click();
+    const lb = page.getByTestId('lightbox');
+    await expect(lb).toBeVisible();
+    await expect(lb.locator('.lb__cap')).toHaveText('Virtuvė ir lova');
+    await expect(lb.locator('.lb__count')).toHaveText('2 / 5');
+    await page.keyboard.press('ArrowRight');
+    await expect(lb.locator('.lb__count')).toHaveText('3 / 5');
+    await expect(lb.locator('.lb__img')).toHaveAttribute('alt', 'Lova po stoglangiu');
+    await page.keyboard.press('Escape');
+    await expect(lb).toBeHidden();
+    await expect(btn).toBeFocused();
+  });
+});

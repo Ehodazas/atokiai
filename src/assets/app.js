@@ -308,3 +308,18 @@
 
   keepLinks();
 })();
+
+// ---------- Cabin gallery viewer (native <dialog>: focus trap, Esc, focus return) ----------
+(() => {
+  const lb = document.querySelector('.lb'); if (!lb) return;
+  const items = [...document.querySelectorAll('.zoom')].sort((a, b) => a.dataset.zoom - b.dataset.zoom);
+  const img = lb.querySelector('.lb__img'), cap = lb.querySelector('.lb__cap'), count = lb.querySelector('.lb__count');
+  let i = 0, opener = null;
+  const show = n => { i = (n + items.length) % items.length; const z = items[i].dataset;
+    img.src = z.full; img.width = +z.w; img.height = +z.h; img.alt = z.caption; cap.textContent = z.caption; count.textContent = `${i + 1} / ${items.length}`; };
+  const open = (btn) => { opener = btn; show(items.indexOf(btn)); lb.showModal(); lb.querySelector('.lb__close').focus(); };
+  items.forEach(b => { b.addEventListener('click', () => open(b)); b.closest('.gal')?.querySelector('img')?.addEventListener('click', () => open(b)); });
+  lb.addEventListener('click', e => { const a = e.target.closest('[data-lb]')?.dataset.lb; if (a === 'close' || e.target === lb) lb.close(); else if (a) show(i + +a); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  lb.addEventListener('close', () => opener?.focus());
+})();
