@@ -31,7 +31,7 @@ export const cabins = [
   {
     slug: 'rukas', name: 'Rūkas', cap: 2, base: 89, area: 30, bedrooms: 1, pets: false, ownSauna: false,
     toWater: 60, toNeighbour: 140, terrace: 'W', size: [4, 9],
-    label: { x: 15, y: 26 },
+    label: { x: 15, y: 29 },
     rooms: [[0, 0, 4, 4.5, 'living'], [0, 4.5, 4, 3, 'bed'], [0, 7.5, 4, 1.5, 'bath']],
     lt: {
       kicker: 'Porai, prie pievos',
@@ -67,7 +67,7 @@ export const cabins = [
       beds: 'Dvigulė lova 160 cm',
       unique: ['Dengta terasa po bendru stogu', 'Beržai ir pušys aplink', 'Galima atvykti su šunimi'],
       know: ['Iki vandens – 90 m per mišką', 'Šuo – vienas, mokestis 15 € už naktį'],
-      caption: ['Šilas tarp beržų', 'Dengta terasa po stogu'],
+      caption: ['Šilas tarp beržų', 'Dengta terasa po stogu', '', '', '', 'Beržai pievos pakraštyje vasarą'],
     },
     en: {
       kicker: 'For two and a dog, in the woods',
@@ -77,7 +77,7 @@ export const cabins = [
       beds: 'Double bed, 160 cm',
       unique: ['Covered terrace under the main roof', 'Birches and pines all around', 'Dogs welcome'],
       know: ['90 m through the woods to the water', 'One dog, €15 per night'],
-      caption: ['Šilas among the birches', 'The covered terrace'],
+      caption: ['Šilas among the birches', 'The covered terrace', '', '', '', 'Birches at the edge of the meadow in summer'],
     },
   },
   {
@@ -119,7 +119,7 @@ export const cabins = [
       beds: 'Dvigulė lova apačioje, dvi lovos antresolėje',
       unique: ['Antresolė su kopėčiomis', 'Stiklinės durys į beržyną', 'Galima atvykti su šunimi'],
       know: ['Antresolės kopėčios statokos – mažiems vaikams reikia pagalbos', 'Šuo – vienas, mokestis 15 € už naktį'],
-      caption: ['Liepa beržyne', '', 'Svetainė ir kopėčios į antresolę'],
+      caption: ['Liepa beržyne', '', 'Svetainė ir kopėčios į antresolę', '', '', 'Beržynas aplink namelį rūke'],
     },
     en: {
       kicker: 'For a family with a pet, in the birches',
@@ -129,7 +129,7 @@ export const cabins = [
       beds: 'Double bed downstairs, two beds in the loft',
       unique: ['Loft with a ladder', 'Glass doors to the birch grove', 'Dogs welcome'],
       know: ['The loft ladder is steep – small children need help', 'One dog, €15 per night'],
-      caption: ['Liepa in the birch grove', '', 'Living room and the ladder to the loft'],
+      caption: ['Liepa in the birch grove', '', 'Living room and the ladder to the loft', '', '', 'The birch grove around the cabin in the mist'],
     },
   },
   {
@@ -165,10 +165,10 @@ export const cabins = [
 // Kadrai: 1 eksterjeras, 2 lauke, 3 interjeras, 4 miegamasis, 5 detalė, 6 vaizdas.
 export const photoMap = {
   rukas: ['px-8112856', null, 'px-8112711', 'px-8112705', 'px-8112709', 'px-8112855'],
-  silas: ['px-10849919', 'px-10849927', null, null, null, null],
+  silas: ['px-10849919', 'px-10849927', null, null, null, 'px-22276357'],
   krantas: ['px-8112848', 'px-8112853', null, null, 'px-8112845', 'px-8112851'],
-  liepa: ['px-14466293', null, 'px-14466292', null, null, null],
-  toluma: ['px-33166093', 'px-33166098', null, 'px-33166092', 'px-33166095', 'px-33166099'],
+  liepa: ['px-14466293', null, 'px-14466292', null, null, 'px-29254313'],
+  toluma: ['px-33166093', 'px-33166098', null, 'px-33166092', 'px-33166095', null],
   common: { 'hero-ezeras-plati': 'px-629160', 'hero-ezeras-siaura': 'px-629160', 'bendri-pirtis': 'px-34155274', 'bendri-kubilas': 'px-14436987', 'bendri-valtis': 'px-8969926', 'bendri-takas': 'px-40100077', 'bendri-saulelydis': 'px-16822114' },
 };
 

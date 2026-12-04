@@ -261,3 +261,43 @@ test.describe('cabin gallery @gallery', () => {
     await expect(btn).toBeFocused();
   });
 });
+
+test.describe('filters and saved choices @search', () => {
+  test('dog filter: only Šilas and Liepa remain suitable', async ({ page }) => {
+    await page.goto('./');
+    await search(page, { pet: true });
+    await expect(page.getByTestId('plan-result')).toContainText('Laisvi 2 iš 5');
+    for (const s of ['rukas', 'krantas', 'toluma']) await expect(page.getByTestId(`pin-${s}`)).toHaveClass(/is-unfit/);
+    for (const s of ['silas', 'liepa']) await expect(page.getByTestId(`pin-${s}`)).toHaveClass(/is-free/);
+  });
+  test('dates and guests survive home → cabin page → enquiry', async ({ page }) => {
+    await page.goto('./');
+    await search(page, { ad: '3' });
+    await page.getByTestId('cabin-index').getByRole('link', { name: /Krantas/ }).click();
+    await expect(page).toHaveURL(/nameliai\/krantas\?.*in=2027-06-11.*ad=3/);
+    const box = page.getByTestId('pricebox');
+    await expect(box.getByLabel('Atvykimas')).toHaveValue('2027-06-11');
+    await expect(box.getByLabel('Suaugę')).toHaveValue('3');
+    await page.goto(page.url().replace('nameliai/krantas', 'uzklausa') + '&cabin=krantas');
+    await expect(page.getByLabel('Namelis')).toHaveValue('krantas');
+    await expect(page.getByTestId('booking-form').getByLabel('Suaugę')).toHaveValue('3');
+  });
+});
+
+test.describe('full enquiry path @booking-form', () => {
+  test('search → plan card → enquiry with extras → demo success', async ({ page }) => {
+    await page.goto('./');
+    await search(page);
+    await page.getByTestId('pin-silas').click();
+    await page.getByTestId('cabin-card').getByRole('link', { name: 'Siųsti užklausą' }).click();
+    await expect(page).toHaveURL(/uzklausa\?.*cabin=silas/);
+    await expect(page.getByLabel('Namelis')).toHaveValue('silas');
+    await page.getByTestId('booking-form').getByLabel(/Pirtis/).check();
+    await expect(page.getByTestId('summary').getByTestId('total')).toHaveText(eur(388));
+    await page.getByLabel('Vardas').fill('Testas');
+    await page.getByLabel('El. paštas').fill('testas@example.com');
+    await page.getByTestId('consent').check();
+    await page.getByTestId('submit').click();
+    await expect(page.getByTestId('form-success')).toBeVisible();
+  });
+});

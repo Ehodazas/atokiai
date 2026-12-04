@@ -14,6 +14,7 @@ const REAL = existsSync('img/real.json') ? new Set(JSON.parse(readFileSync('img/
 const has = stem => !REAL || REAL.has(stem);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const href = p => BASE + p;
+const SITE = (cfg.seo && cfg.seo.siteUrl) || '';
 const route = (lang, key, slug) => { const r = routes[lang][key]; return typeof r === 'function' ? r(slug) : r; };
 const link = (lang, key, slug) => href(route(lang, key, slug));
 const eur = (n, lang) => lang === 'lt' ? `${n} €` : `€${n}`;
@@ -84,7 +85,7 @@ const line = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 
 const M = 4.2;
 const ROOF = { rukas: '#2F3639', silas: '#8A5A3C', krantas: '#9A7550', liepa: '#2E3431', toluma: '#34413A' };
-const ROT = { rukas: 90, silas: -12, krantas: 0, liepa: 0, toluma: 8 };
+const ROT = { rukas: 0, silas: -12, krantas: 0, liepa: 0, toluma: 8 };
 function cabinShape(c) {
   const [cx, cy] = C[c.slug]; const w = c.size[0] * M, l = c.size[1] * M;
   const ridge = (x1, y1, x2, y2) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="ridge"/>`;
@@ -138,7 +139,7 @@ function planSVG(lang, mini = null) {
   <g transform="translate(138 152)"><rect x="-3" y="-38" width="6" height="26" class="deck"/><rect x="-6" y="-10" width="12" height="18" rx="6" class="sauna"/><path d="M-6 -4H6M-6 2H6" class="ridge"/><circle cx="15" cy="2" r="6" class="tub"/></g>
   ${cabins.map(cabinShape).join('')}
   <text x="200" y="546" class="plan__txt" text-anchor="middle">${esc(s.parking)}</text>
-  <text x="146" y="178" class="plan__txt" text-anchor="middle">${esc(s.shared)}</text>
+  <text x="146" y="176" class="plan__txt" text-anchor="middle">${esc(s.shared).split(/ (?=ir |and )/).map((p, i) => `<tspan x="146" dy="${i ? 13 : 0}">${p}</tspan>`).join('')}</text>
   <g transform="translate(374 512)" class="compass"><circle r="11" class="compass__ring"/><path d="M0 -9L4 4L0 1L-4 4Z"/><text y="24" text-anchor="middle" class="plan__txt">${s.north}</text></g>
   </g></svg>`;
   return mini ? svg.replace(`id="plan-${mini}"`, `id="mini-${mini}" data-hl="1"`).replace(/id="plan-/g, 'id="mp-') : svg;
@@ -175,7 +176,7 @@ function layout({ lang, title, desc, body, alt, current = '' }) {
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="alternate" hreflang="lt" href="${href(alt.lt)}"><link rel="alternate" hreflang="en" href="${href(alt.en)}"><link rel="alternate" hreflang="x-default" href="${href(alt.lt)}">
+<link rel="alternate" hreflang="lt" href="${SITE}${href(alt.lt)}"><link rel="alternate" hreflang="en" href="${SITE}${href(alt.en)}"><link rel="alternate" hreflang="x-default" href="${SITE}${href(alt.lt)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
 <link rel="preload" href="${BASE}fonts/spectral-latin-ext-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${BASE}fonts/instrument-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -338,7 +339,7 @@ function stayPage(lang) {
   const body = `
 <div class="wrap stay__head"><h1>${st.h1}</h1><p class="lead">${st.lead}</p></div>
 <section class="stay stay--sauna" aria-labelledby="st-sauna"><div class="wrap stay__grid">${fig('bendri-pirtis', s.place.caption, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'stay__fig', eager: true, priority: true })}<div class="stay__text"><h2 id="st-sauna">${st.saunaTubH}</h2>${[sa, tu].map(([h, d, p]) => `<h3>${h}</h3><p>${d}</p><p class="stay__price">${p}</p>`).join('')}</div></div></section>
-<section class="stay stay--boat" aria-label="${bo[0]}"><div class="wrap stay__grid">${fig('bendri-valtis', bo[0], { sizes: '(min-width: 900px) 66vw, 100vw', cls: 'stay__fig' })}<div class="stay__text">${item(bo)}</div></div></section>
+<section class="stay stay--boat" aria-label="${bo[0]}"><div class="wrap stay__grid">${fig('bendri-valtis', st.boatCap, { sizes: '(min-width: 900px) 66vw, 100vw', cls: 'stay__fig' })}<div class="stay__text">${item(bo)}</div></div></section>
 <section class="seasons" aria-labelledby="seasons-h"><div class="wrap"><h2 id="seasons-h">${st.seasonsH}</h2>
   <dl class="seasons__list">${st.seasons.map(([h, d]) => `<div><dt>${h}</dt><dd>${d}</dd></div>`).join('')}</dl>
   <div class="place">${fig('bendri-saulelydis', st.sunsetCap, { sizes: '(min-width: 900px) 58vw, 100vw', cls: 'place__fig' })}<div class="place-text">${s.place.p.map(p => `<p>${p}</p>`).join('')}</div>${fig('bendri-takas', st.pathCap, { sizes: '(min-width: 900px) 28vw, 70vw', cls: 'place__path' })}</div></div></section>
@@ -393,7 +394,7 @@ function cabinPage(lang, c) {
   </div>
   <nav class="wrap others" aria-labelledby="others-h"><h2 id="others-h">${cp.otherH}</h2><ul>${cabins.filter(o => o !== c).map(o => `<li><a href="${link(lang, 'cabin', o.slug)}" data-keep><span class="others__name">${o.name}</span><span class="muted">${o[lang].kicker}</span></a></li>`).join('')}</ul></nav>
 </article>
-<dialog class="lb" data-testid="lightbox" aria-label="${cp.lbLabel}"><figure class="lb__fig"><img class="lb__img" alt=""><figcaption class="lb__cap"></figcaption></figure><p class="lb__count" aria-live="polite"></p>
+<dialog class="lb" data-testid="lightbox" aria-label="${cp.lbLabel}"><figure class="lb__fig"><img class="lb__img" alt="" width="1600" height="1067"><figcaption class="lb__cap"></figcaption></figure><p class="lb__count" aria-live="polite"></p>
   <button type="button" class="lb__btn lb__close" data-lb="close" aria-label="${cp.lbClose}">×</button><button type="button" class="lb__btn lb__prev" data-lb="-1" aria-label="${cp.lbPrev}">‹</button><button type="button" class="lb__btn lb__next" data-lb="1" aria-label="${cp.lbNext}">›</button></dialog>
 <div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum" data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</p><a class="btn btn--small" data-enquiry-link href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a></div>`;
   const [title, desc] = s.meta.cabin(c);

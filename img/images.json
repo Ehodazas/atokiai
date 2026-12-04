@@ -1130,51 +1130,65 @@
   "liepa-06-langas": {
     "original": {
       "file": "img/src/liepa-06-langas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 2902
     },
     "variants": [
       {
         "file": "img/liepa-06-langas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 580,
+        "kb": 32
       },
       {
         "file": "img/liepa-06-langas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 580,
+        "kb": 56
       },
       {
         "file": "img/liepa-06-langas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 967,
+        "kb": 87
       },
       {
         "file": "img/liepa-06-langas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 967,
+        "kb": 157
       },
       {
         "file": "img/liepa-06-langas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 1451,
+        "kb": 196
       },
       {
         "file": "img/liepa-06-langas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 1451,
+        "kb": 364
+      },
+      {
+        "file": "img/liepa-06-langas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 1935,
+        "kb": 335
+      },
+      {
+        "file": "img/liepa-06-langas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 1935,
+        "kb": 622
       }
     ]
   },
@@ -1868,51 +1882,65 @@
   "silas-06-langas": {
     "original": {
       "file": "img/src/silas-06-langas.jpg",
-      "width": 1200,
-      "height": 1500
+      "width": 2400,
+      "height": 1606
     },
     "variants": [
       {
         "file": "img/silas-06-langas-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 321,
+        "kb": 30
       },
       {
         "file": "img/silas-06-langas-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 600,
-        "kb": 1
+        "height": 321,
+        "kb": 53
       },
       {
         "file": "img/silas-06-langas-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1000,
-        "kb": 2
+        "height": 535,
+        "kb": 84
       },
       {
         "file": "img/silas-06-langas-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1000,
-        "kb": 3
+        "height": 535,
+        "kb": 150
       },
       {
         "file": "img/silas-06-langas-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 1500,
-        "kb": 2
+        "height": 803,
+        "kb": 183
       },
       {
         "file": "img/silas-06-langas-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 1500,
-        "kb": 5
+        "height": 803,
+        "kb": 327
+      },
+      {
+        "file": "img/silas-06-langas-1600.avif",
+        "format": "avif",
+        "width": 1600,
+        "height": 1071,
+        "kb": 295
+      },
+      {
+        "file": "img/silas-06-langas-1600.webp",
+        "format": "webp",
+        "width": 1600,
+        "height": 1071,
+        "kb": 530
       }
     ]
   },

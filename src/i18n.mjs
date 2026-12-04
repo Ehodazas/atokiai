@@ -70,7 +70,7 @@ export const t = {
     cabinsIntro: 'Penki skirtingi nameliai: nuo mažo porai iki didelio kompanijai.',
     cabinsMeta: ['Nameliai – ATOKIAI', 'Penki skirtingi nameliai prie ežero: Rūkas, Šilas, Krantas, Liepa ir Toluma. Talpa, kainos ir kuo kiekvienas ypatingas.'],
     cabinsAll: 'Visi nameliai',
-    stay: { meta: ['Poilsis – pirtis, kubilas, valtis | ATOKIAI', 'Pirtis prie ežero, kubilas, valtis ir ką veikti skirtingais metų laikais.'], h1: 'Poilsis', lead: 'Pirtis prie vandens, kubilas vakarui, valtis rytui. Ir ką veikti bet kuriuo metų laiku.', seasonsH: 'Metų laikai', saunaTubH: 'Pirtis ir kubilas', pathCap: 'Takas per pušyną prie ežero', sunsetCap: 'Rūkas virš ežero ryte', seasons: [['Vasara', 'Maudynės nuo lieptų, valtis, uogos pušyne.'], ['Ruduo', 'Grybai, rūkas virš ežero, pirtis tamsoje.'], ['Žiema', 'Krosnelė, pirtis ir eketė, jei ledas tvirtas.'], ['Pavasaris', 'Paukščiai nendrėse, tuščias ežeras, ilgi vakarai.']], more: 'Apie poilsį' },
+    stay: { meta: ['Poilsis – pirtis, kubilas, valtis | ATOKIAI', 'Pirtis prie ežero, kubilas, valtis ir ką veikti skirtingais metų laikais.'], h1: 'Poilsis', lead: 'Pirtis prie vandens, kubilas vakarui, valtis rytui. Ir ką veikti bet kuriuo metų laiku.', seasonsH: 'Metų laikai', saunaTubH: 'Pirtis ir kubilas', boatCap: 'Valtis tarp nendrių ramų rytą', pathCap: 'Takas per pušyną prie ežero', sunsetCap: 'Rūkas virš ežero ryte', seasons: [['Vasara', 'Maudynės nuo lieptų, valtis, uogos pušyne.'], ['Ruduo', 'Grybai, rūkas virš ežero, pirtis tamsoje.'], ['Žiema', 'Laužas sniege, pirtis ir eketė, jei ledas tvirtas.'], ['Pavasaris', 'Paukščiai nendrėse, tuščias ežeras, ilgi vakarai.']], more: 'Apie poilsį' },
     cal: { h: 'Užimtumas', prev: 'Ankstesnis mėnuo', next: 'Kitas mėnuo', booked: 'užimta', free: 'laisva', hint: 'Pasirinkite atvykimo, tada išvykimo dieną.', legendBooked: 'Užimta', legendSel: 'Jūsų datos' },
     facts: 'Trumpai',
     specs: { cap: 'Talpa', area: 'Plotas', bedrooms: 'Miegamieji', beds: 'Lovos', toWater: 'Iki vandens', toNeighbour: 'Iki artimiausio namelio', terrace: 'Terasa', material: 'Medžiagos', pets: 'Augintiniai', sauna: 'Pirtis' },
@@ -95,7 +95,7 @@ export const t = {
     know: {
       h: 'Gera žinoti',
       common: 'Visuose nameliuose',
-      commonItems: ['Patalynė ir rankšluosčiai', 'Malkos krosnelei', 'Kava, arbata, aliejus, druska', 'Virtuvė su indais', 'Mobilusis ryšys veikia, Wi-Fi nėra'],
+      commonItems: ['Patalynė ir rankšluosčiai', 'Malkos laužavietei ir pirčiai', 'Kava, arbata, aliejus, druska', 'Virtuvė su indais', 'Mobilusis ryšys veikia, Wi-Fi nėra'],
       honest: 'Sąžiningai',
       honestItems: ['Paskutiniai 2 km – žvyrkelis', 'Artimiausia parduotuvė – už 9 km', 'Ežere nėra gelbėtojų', 'Tylos valandos 22:00–8:00'],
       more: 'Visos sąlygos',
@@ -135,7 +135,7 @@ export const t = {
         items: [
           ['Ar galima atvykti anksčiau?', 'Jei prieš jus namelis neužimtas – taip. Parašykite dieną prieš atvykimą.'],
           ['Ar yra kur nusipirkti maisto?', 'Artimiausia parduotuvė – už 9 km. Virtuvėje yra viskas gaminimui.'],
-          ['Ar nameliuose šilta žiemą?', 'Taip: grindinis šildymas ir malkinė krosnelė.'],
+          ['Ar nameliuose šilta žiemą?', 'Taip: visuose nameliuose grindinis šildymas.'],
           ['Ar galima atsivežti valtį ar irklentę?', 'Taip, nuleisti galima nuo bendro liepto.'],
         ],
       },
@@ -230,7 +230,7 @@ export const t = {
     cabinsIntro: 'Five different cabins, from a small one for two to a large one for a group.',
     cabinsMeta: ['Cabins – ATOKIAI', 'Five different lakeside cabins: Rūkas, Šilas, Krantas, Liepa and Toluma. Capacity, prices and what makes each one special.'],
     cabinsAll: 'All cabins',
-    stay: { meta: ['Your stay – sauna, hot tub, boat | ATOKIAI', 'A lakeside sauna, hot tub, rowing boat and what to do in every season.'], h1: 'Your stay', lead: 'A sauna by the water, a hot tub for the evening, a boat for the morning. And what to do in any season.', seasonsH: 'Seasons', saunaTubH: 'Sauna and hot tub', pathCap: 'The path through the pines to the lake', sunsetCap: 'Mist over the lake in the morning', seasons: [['Summer', 'Swimming from the jetties, the boat, berries in the pines.'], ['Autumn', 'Mushrooms, mist over the lake, the sauna after dark.'], ['Winter', 'The wood stove, the sauna and an ice hole when the ice is safe.'], ['Spring', 'Birds in the reeds, an empty lake, long evenings.']], more: 'About your stay' },
+    stay: { meta: ['Your stay – sauna, hot tub, boat | ATOKIAI', 'A lakeside sauna, hot tub, rowing boat and what to do in every season.'], h1: 'Your stay', lead: 'A sauna by the water, a hot tub for the evening, a boat for the morning. And what to do in any season.', seasonsH: 'Seasons', saunaTubH: 'Sauna and hot tub', boatCap: 'The boat among the reeds on a calm morning', pathCap: 'The path through the pines to the lake', sunsetCap: 'Mist over the lake in the morning', seasons: [['Summer', 'Swimming from the jetties, the boat, berries in the pines.'], ['Autumn', 'Mushrooms, mist over the lake, the sauna after dark.'], ['Winter', 'A fire in the snow, the sauna and an ice hole when the ice is safe.'], ['Spring', 'Birds in the reeds, an empty lake, long evenings.']], more: 'About your stay' },
     cal: { h: 'Availability', prev: 'Previous month', next: 'Next month', booked: 'booked', free: 'available', hint: 'Choose your check-in day, then your check-out day.', legendBooked: 'Booked', legendSel: 'Your dates' },
     facts: 'At a glance',
     specs: { cap: 'Sleeps', area: 'Floor area', bedrooms: 'Bedrooms', beds: 'Beds', toWater: 'To the water', toNeighbour: 'To the nearest cabin', terrace: 'Terrace', material: 'Materials', pets: 'Pets', sauna: 'Sauna' },
@@ -255,7 +255,7 @@ export const t = {
     know: {
       h: 'Good to know',
       common: 'In every cabin',
-      commonItems: ['Bed linen and towels', 'Firewood for the stove', 'Coffee, tea, oil, salt', 'Kitchen with tableware', 'Mobile signal works, no Wi-Fi'],
+      commonItems: ['Bed linen and towels', 'Firewood for the fire pit and sauna', 'Coffee, tea, oil, salt', 'Kitchen with tableware', 'Mobile signal works, no Wi-Fi'],
       honest: 'Honestly',
       honestItems: ['The last 2 km are gravel', 'The nearest shop is 9 km away', 'No lifeguards at the lake', 'Quiet hours 22:00–8:00'],
       more: 'All conditions',
@@ -295,7 +295,7 @@ export const t = {
         items: [
           ['Can we arrive earlier?', 'If the cabin is free the night before – yes. Write to us the day before.'],
           ['Where can we buy food?', 'The nearest shop is 9 km away. The kitchen has everything for cooking.'],
-          ['Are the cabins warm in winter?', 'Yes: underfloor heating and a wood stove.'],
+          ['Are the cabins warm in winter?', 'Yes: every cabin has underfloor heating.'],
           ['Can we bring a boat or paddleboard?', 'Yes, you can launch from the shared jetty.'],
         ],
       },
