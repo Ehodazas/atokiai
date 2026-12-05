@@ -87,11 +87,12 @@ main:focus { outline: none; }
 .hero__grid { display: grid; gap: var(--space-4); padding-bottom: var(--space-5); }
 .hero h1 { font-size: var(--step-5); line-height: 1; margin: 0; max-width: 12em; }
 .hero__sub { color: var(--color-muted); max-width: 30rem; margin-bottom: var(--space-4); }
-.hero__pic img { width: 100%; aspect-ratio: 4 / 5; max-height: 62svh; object-fit: cover; }
+/* phones: the photo ends at the bottom of the first screen (≈30.5rem of demo note, header, headline, text and CTA above it) */
+.hero__pic img { width: 100%; height: clamp(180px, calc(100svh - 30.5rem), 62svh); object-fit: cover; object-position: 50% 55%; }
 .hero__fig .caption { text-align: right; }
 @media (min-width: 768px) {
   .hero { padding-top: var(--space-7); }
-  .hero__pic img { aspect-ratio: 21 / 9; max-height: none; }
+  .hero__pic img { aspect-ratio: 21 / 9; height: auto; max-height: none; object-position: 50% 50%; }
 }
 @media (min-width: 1024px) {
   .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-5); align-items: end; padding-bottom: var(--space-6); }
@@ -544,7 +545,8 @@ html.intro .mist__l--b { animation: mist-b 4.2s cubic-bezier(.33, 0, .15, 1) bot
 html.intro .hero h1 .w { display: inline-block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; vertical-align: bottom; }
 html.intro .hero h1 .w > span { display: inline-block; animation: word-rise 1.15s cubic-bezier(.2, .7, 0, 1) both; animation-delay: calc(.55s + var(--w) * 70ms); }
 @keyframes word-rise { from { transform: translateY(110%); } }
-html.intro .hero__aside, html.intro .hero__fig .caption { animation: quiet-in .9s var(--ease-out) 1.5s both; }
+/* the CTA and its text are there from the first frame; only the photo caption waits for the mist */
+html.intro .hero__fig .caption { animation: quiet-in .9s var(--ease-out) 1.5s both; }
 @keyframes quiet-in { from { opacity: 0; } }
 
 /* ===== C. Page transitions: the catalogue photo becomes the article cover; titles travel with it ===== */
