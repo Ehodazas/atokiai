@@ -82,7 +82,7 @@ export const t = {
     place: {
       h: 'Vieta',
       p: ['Ežeras apsuptas pušyno ir beržynų. Nameliai pastatyti taip, kad iš terasos nesimatytų kaimynų: arčiausiai vienas kito stovi 100 m.', 'Vasarą – maudynės nuo lieptų ir valtis, rudenį – grybai pušyne, žiemą – pirtis ir eketė, jei ledas tvirtas.'],
-      caption: 'Pirtis ir kubilas pušyne',
+      caption: 'Statinės formos pirtis pušyne',
     },
     extras: {
       h: 'Pirtis, kubilas, valtis',
@@ -242,7 +242,7 @@ export const t = {
     place: {
       h: 'The place',
       p: ['The lake is surrounded by pine and birch forest. The cabins are placed so that you cannot see the neighbours from your terrace: the closest two are 100 m apart.', 'Summer means swimming from the jetties and the boat; autumn – mushrooms in the pines; winter – the sauna and an ice hole when the ice is safe.'],
-      caption: 'The sauna and hot tub in the pines',
+      caption: 'The barrel sauna in the pines',
     },
     extras: {
       h: 'Sauna, hot tub, boat',

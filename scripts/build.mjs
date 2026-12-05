@@ -311,7 +311,7 @@ function home(lang) {
 
 <section class="teaser" aria-labelledby="teaser-h">
   <div class="wrap teaser__grid">
-    ${fig('bendri-kubilas', s.extras.items[1][0], { sizes: '(min-width: 900px) 40vw, 100vw', cls: 'teaser__fig', caption: false })}
+    ${fig('bendri-kubilas', s.extras.items[1][0], { sizes: '(min-width: 600px) 40vw, 100vw', cls: 'teaser__fig', caption: false })}
     <div class="teaser__text"><h2 id="teaser-h">${s.extras.h}</h2><p>${s.stay.lead}</p>
       <ul class="teaser__list">${s.extras.items.map(([h, , p]) => `<li><span>${h}</span><span class="muted">${p}</span></li>`).join('')}</ul>
       <p><a class="link" href="${link(lang, 'stay')}" data-keep>${s.stay.more}</a></p></div>
@@ -405,7 +405,7 @@ function cabinPage(lang, c) {
 </article>
 <dialog class="lb" data-testid="lightbox" aria-label="${cp.lbLabel}"><figure class="lb__fig"><img class="lb__img" alt="" width="1600" height="1067"><figcaption class="lb__cap"></figcaption></figure><p class="lb__count" aria-live="polite"></p>
   <button type="button" class="lb__btn lb__close" data-lb="close" aria-label="${cp.lbClose}">×</button><button type="button" class="lb__btn lb__prev" data-lb="-1" aria-label="${cp.lbPrev}">‹</button><button type="button" class="lb__btn lb__next" data-lb="1" aria-label="${cp.lbNext}">›</button></dialog>
-<div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum" data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</p><a class="btn btn--small" data-enquiry-link href="${link(lang, 'enquiry')}?cabin=${c.slug}">${s.card.cta}</a></div>`;
+<div class="sticky-bar sticky-bar--cabin" data-testid="cabin-bar"><p class="sticky-bar__sum"><span class="sticky-bar__dates" data-bar-dates hidden></span><span data-bar-total>${s.card.from(c.base)} ${s.card.perNight}</span></p><a class="btn btn--small" data-bar-cta href="#price-h" data-pick="${s.hero.cta}" data-send="${s.card.cta}">${s.hero.cta}</a></div>`;
   const [title, desc] = s.meta.cabin(c);
   return layout({ lang, title, desc, body, current: 'cabin', alt: { lt: route('lt', 'cabin', c.slug), en: route('en', 'cabin', c.slug) } });
 }

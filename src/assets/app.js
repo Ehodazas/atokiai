@@ -71,7 +71,9 @@
     return { lines, total: lines.reduce((t, l) => t + l[1], 0) };
   }
   const breakdownHTML = q => `<table class="bd"><tbody>${q.lines.map(([l, v]) => `<tr><td>${l}</td><td>${eur(v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${S.price.total}</td><td class="total" data-testid="total">${eur(q.total)}</td></tr></tfoot></table>`;
-  const rangeTxt = chk => `${dayFmt.format(chk.a)} – ${dayFmt.format(chk.b)}`;
+  // "liepos 2–5" / "2 – 5 July"; older browsers without formatRange get two short dates.
+  const rangeFmt = new Intl.DateTimeFormat(D.locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const rangeTxt = chk => rangeFmt.formatRange ? rangeFmt.formatRange(chk.a, chk.b) : `${dayFmt.format(chk.a)} – ${dayFmt.format(chk.b)}`;
 
   // ---------- Fields ----------
   function bindFields(form, onChange) {
@@ -205,6 +207,9 @@
   const box = $('[data-testid=pricebox]');
   if (box) {
     const c = cabinBy(box.dataset.cabin); const form = $('[data-price-form]', box); const out = $('[data-testid=breakdown]', box);
+    const bar = $('[data-testid=cabin-bar]');
+    // The bar steps aside while the price box (with its own button) is on screen.
+    if (bar && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => bar.classList.toggle('is-away', e.isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(box);
     if (!c.pets) st.pet = false;
     bindFields(form, render);
     function render(k) {
@@ -212,15 +217,22 @@
       const chk = check(); syncUrl();
       showErr(form, chk.ok || chk.empty || (st.in && !st.out) ? '' : chk.err);
       cal?.render();
-      let barTxt = `${lt ? 'nuo' : 'from'} ${eur(c.base)} ${S.card.perNight}`;
+      let barTxt = `${lt ? 'nuo' : 'from'} ${eur(c.base)} ${S.card.perNight}`, barDates = '';
       if (chk.ok) {
         const s = status(c, chk);
-        if (s === 'free') { const q = quote(c, chk); out.classList.add('is-updating'); out.innerHTML = `<p>${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}</p>${breakdownHTML(q)}`; requestAnimationFrame(() => out.classList.remove('is-updating')); barTxt = `${S.price.total}: ${eur(q.total)}`; }
+        if (s === 'free') { const q = quote(c, chk); out.classList.add('is-updating'); out.innerHTML = `<p>${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}</p>${breakdownHTML(q)}`; requestAnimationFrame(() => out.classList.remove('is-updating')); barTxt = `${S.price.total}: ${eur(q.total)}`; barDates = `${rangeTxt(chk)} · ${nightsTxt(chk.nights.length)}`; }
         else out.innerHTML = `<p class="field-error">${s === 'booked' ? S.enquiry.errBooked : S.enquiry.errUnfit}</p>`;
       } else out.innerHTML = `<p class="muted">${st.in && !st.out ? S.cal.hint : S.price.pick}</p>`;
-      $('[data-bar-total]').textContent = barTxt;
       const q = query({ cabin: c.slug }, ['cabin', 'in', 'out', 'ad', 'ch', 'pet', 'sauna', 'tub']);
       $$('[data-enquiry-link]').forEach(a => { a.href = `${D.routes.enquiry}?${q}`; });
+      // Phone bar: before dates it leads to the calendar; with free dates it shows the total and goes to the enquiry.
+      if (bar) {
+        const t = $('[data-bar-total]', bar), d = $('[data-bar-dates]', bar), cta = $('[data-bar-cta]', bar);
+        if (t.textContent !== barTxt) { t.textContent = barTxt; bar.classList.remove('is-new'); void bar.offsetWidth; if (barDates) bar.classList.add('is-new'); }
+        d.textContent = barDates; d.hidden = !barDates;
+        cta.textContent = barDates ? cta.dataset.send : cta.dataset.pick;
+        cta.href = barDates ? `${D.routes.enquiry}?${q}` : '#price-h';
+      }
     }
     // Availability calendar (shared data): first click = check-in, second = check-out.
     const calEl = $('[data-cal]', box);
@@ -249,6 +261,17 @@
           <p class="cal__legend"><span class="b">${S.cal.legendBooked}</span><span class="s">${S.cal.legendSel}</span></p>${picking ? `<p class="cal__hint">${S.cal.hint}</p>` : ''}`;
       },
     };
+    // Pointer devices: after the check-in click, hovering a day previews the nights it would book.
+    if (matchMedia('(hover: hover)').matches) {
+      const clear = () => $$('.is-preview', calEl).forEach(x => x.classList.remove('is-preview'));
+      calEl.addEventListener('pointerover', e => {
+        const btn = e.target.closest('.cal__day'); const a = toUTC(st.in);
+        if (!btn || !a || st.out || btn.disabled) return clear();
+        const h = toUTC(btn.dataset.day);
+        $$('.cal__day', calEl).forEach(x => { const d = toUTC(x.dataset.day); x.classList.toggle('is-preview', d > a && d <= h); });
+      });
+      calEl.addEventListener('pointerleave', clear);
+    }
     calEl.addEventListener('click', e => {
       const nav = e.target.closest('[data-m]'); const day = e.target.closest('[data-day]');
       if (nav) { const v = new Date(view); view = Date.UTC(v.getUTCFullYear(), v.getUTCMonth() + +nav.dataset.m, 1); cal.render(); $(`[data-m="${nav.dataset.m}"]`, calEl)?.focus(); return; }

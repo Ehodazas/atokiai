@@ -358,3 +358,20 @@ test.describe('phone path: calendar → price → enquiry @booking-form', () => 
     await expect(page.getByTestId('form-success')).toBeVisible();
   });
 });
+
+test.describe('phone booking bar on cabin pages @booking-form', () => {
+  test.use({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+  test('leads to the calendar without dates, shows the total with dates, steps aside at the price box', async ({ page }) => {
+    await page.goto('nameliai/krantas');
+    const bar = page.getByTestId('cabin-bar');
+    await expect(bar).toContainText('nuo 139 €');
+    await expect(bar.getByRole('link')).toHaveText('Pasirinkti datas');
+    await bar.getByRole('link').click();
+    await expect(page.getByTestId('pricebox')).toBeInViewport();
+    await expect(bar).toBeHidden();
+    await page.goto('nameliai/krantas?in=2027-07-02&out=2027-07-05');
+    await expect(bar).toContainText('3 naktys');
+    await expect(bar).toContainText(eur(547)); // Fri 179 + Sat 179 + Sun 159 (summer +20, weekend +20) + cleaning 30
+    await expect(bar.getByRole('link')).toHaveAttribute('href', /uzklausa\?cabin=krantas&in=2027-07-02&out=2027-07-05/);
+  });
+});
