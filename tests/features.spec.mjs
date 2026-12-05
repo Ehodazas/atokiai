@@ -251,11 +251,11 @@ test.describe('cabin gallery @gallery', () => {
     await btn.click();
     const lb = page.getByTestId('lightbox');
     await expect(lb).toBeVisible();
-    await expect(lb.locator('.lb__cap')).toHaveText('Virtuvė ir lova');
-    await expect(lb.locator('.lb__count')).toHaveText('2 / 5');
-    await page.keyboard.press('ArrowRight');
+    await expect(lb.locator('.lb__cap')).toHaveText('Svetainė su langais į mišką');
     await expect(lb.locator('.lb__count')).toHaveText('3 / 5');
-    await expect(lb.locator('.lb__img')).toHaveAttribute('alt', 'Lova po stoglangiu');
+    await page.keyboard.press('ArrowRight');
+    await expect(lb.locator('.lb__count')).toHaveText('4 / 5');
+    await expect(lb.locator('.lb__img')).toHaveAttribute('alt', 'Lova prie lango');
     await page.keyboard.press('Escape');
     await expect(lb).toBeHidden();
     await expect(btn).toBeFocused();
@@ -340,7 +340,7 @@ test.describe('phone path: calendar → price → enquiry @booking-form', () => 
     const pb = page.getByTestId('pricebox');
     // tap the checkbox square itself: the label row covering it is the 44px target
     const tub = pb.getByLabel(/Kubilas/);
-    await tub.scrollIntoViewIfNeeded();
+    await tub.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); // clear of the sticky price bar
     const box = await tub.boundingBox();
     const row = await pb.locator('label', { hasText: 'Kubilas' }).boundingBox();
     expect(row.height).toBeGreaterThanOrEqual(44);

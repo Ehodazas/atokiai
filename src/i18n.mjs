@@ -77,7 +77,7 @@ export const t = {
     yes: 'Taip', no: 'Ne', own: 'Sava', shared: 'Bendra (užsakoma)',
     compare: {
       h: 'Palyginkite', caption: 'Penkių namelių palyginimas', name: 'Namelis', from: 'Kaina nuo', privacy: 'Iki kaimyno', view: 'Vaizdas',
-      views: { rukas: 'Ežeras pro langą', silas: 'Pušynas, ežeras tarp kamienų', krantas: 'Ežeras nuo terasos', liepa: 'Pieva, ežeras šlaito apačioje', toluma: 'Ežeras iš toli' },
+      views: { rukas: 'Pušynas pro langą', silas: 'Pušynas, ežeras tarp kamienų', krantas: 'Ežeras nuo terasos', liepa: 'Pieva, ežeras šlaito apačioje', toluma: 'Ežeras iš toli' },
     },
     place: {
       h: 'Vieta',
@@ -237,7 +237,7 @@ export const t = {
     yes: 'Yes', no: 'No', own: 'Private', shared: 'Shared (book separately)',
     compare: {
       h: 'Compare', caption: 'Comparison of the five cabins', name: 'Cabin', from: 'From', privacy: 'To neighbour', view: 'View',
-      views: { rukas: 'Lake through the window', silas: 'Pines, lake between trunks', krantas: 'Lake from the deck', liepa: 'Meadow, lake below', toluma: 'Distant lake view' },
+      views: { rukas: 'Pine forest through the window', silas: 'Pines, lake between trunks', krantas: 'Lake from the deck', liepa: 'Meadow, lake below', toluma: 'Distant lake view' },
     },
     place: {
       h: 'The place',

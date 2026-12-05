@@ -83,7 +83,7 @@
       if (el.type === 'checkbox') el.checked = !!st[k];
       else if (el.type === 'radio') return;
       else if (k in st && st[k] !== '') el.value = st[k];
-      el.addEventListener('change', () => {
+      const update = () => {
         if (el.type === 'checkbox') st[k] = el.checked;
         else if (k === 'ad' || k === 'ch') st[k] = +el.value;
         else st[k] = el.value;
@@ -91,7 +91,10 @@
           st.out = iso(toUTC(st.in) + 2 * DAY); const o = $('[data-field=out]', form); if (o) o.value = st.out;
         }
         onChange && onChange(k);
-      });
+      };
+      el.addEventListener('change', update);
+      // Number fields (voucher amount) update the summary while typing, not only on blur.
+      if (el.type === 'number') el.addEventListener('input', update);
     });
   }
   function showErr(form, msg) {
@@ -285,7 +288,10 @@
     }
     function render(changed) {
       $$('[data-when]', enq).forEach(el => { el.hidden = el.dataset.when !== type; });
-      submit.textContent = type === 'voucher' ? submit.dataset.labelVoucher : submit.dataset.labelBooking;
+      // Only touch the label when it changes: replacing the button's text between mousedown and
+      // mouseup (a field's 'change' fires on that click in Safari) cancels the click in WebKit.
+      const label = type === 'voucher' ? submit.dataset.labelVoucher : submit.dataset.labelBooking;
+      if (submit.textContent !== label) submit.textContent = label;
       if (typeof changed === 'string') syncUrl();
       if (type === 'voucher') { const a = +$('[data-field=amount]', enq).value; sum.innerHTML = a >= 50 ? `<p>${S.enquiry.typeVoucher}: <strong>${eur(a)}</strong></p>` : `<p class="muted">${S.enquiry.voucherHint}</p>`; return; }
       const r = avail();

@@ -87,7 +87,7 @@ const poly = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + '
 const line = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 
 const M = 4.2;
-const ROOF = { rukas: '#2F3639', silas: '#8A5A3C', krantas: '#9A7550', liepa: '#2E3431', toluma: '#34413A' };
+const ROOF = { rukas: '#2F3639', silas: '#8A5A3C', krantas: '#262A2B', liepa: '#2E3431', toluma: '#9A7550' };
 const ROT = { rukas: 0, silas: -12, krantas: 0, liepa: 0, toluma: 8 };
 function cabinShape(c, i = 0, sfx = '') {
   const [cx, cy] = C[c.slug]; const w = c.size[0] * M, l = c.size[1] * M;
@@ -102,17 +102,17 @@ function cabinShape(c, i = 0, sfx = '') {
     body = box(-w / 2 - 10, -l / 2, w + 10, l, ROOF.silas) + ridge(-5, -l / 2, -5, l / 2) + box(-w / 2 - 10, -l / 2, 10, l, 'rgba(245,244,240,.18)');
     ringBox = [-w / 2 - 10, -l / 2, w + 10, l];
     win = `<rect class="win" x="${-w / 2 - 11.5}" y="${-l / 2 + 4}" width="3" height="${l - 8}"/>`;
-  } else if (c.slug === 'krantas') { // timber gable, glass gable end + deck to the lake (north), outdoor bath on the shore
-    under = box(-w / 2 - 4, -l / 2 - 9, w + 8, 9, 'var(--deck)') + `<ellipse cx="${w / 2 + 12}" cy="${-l / 2 - 10}" rx="6" ry="3.5" class="tub"/>`;
+  } else if (c.slug === 'krantas') { // black gable, glass gable end + deck to the lake (north)
+    under = box(-w / 2 - 4, -l / 2 - 9, w + 8, 9, 'var(--deck)');
     body = box(-w / 2, -l / 2, w, l, ROOF.krantas) + ridge(0, -l / 2, 0, l / 2);
     win = `<rect class="win" x="${-w / 2 + 2}" y="${-l / 2 - 1.5}" width="${w - 4}" height="3"/>`;
   } else if (c.slug === 'liepa') { // small dark gable in the birches, glass doors to the south
     body = box(-w / 2, -l / 2, w, l, ROOF.liepa) + ridge(0, -l / 2, 0, l / 2);
     under = box(-w / 2 + 2, l / 2, w - 4, 5, 'var(--deck)');
     win = `<rect class="win" x="${-w / 2 + 4}" y="${l / 2 - 1.5}" width="${w - 8}" height="3"/>`;
-  } else if (c.slug === 'toluma') { // long flat-roofed green cabin in the meadow, fire pit and hammock to the west
-    body = box(-w / 2, -l / 2, w, l, ROOF.toluma) + box(-w / 2 + 2, -l / 2 + 2, w - 4, l - 4, 'rgba(245,244,240,.06)');
-    under = `<circle cx="${-w / 2 - 22}" cy="-6" r="5" class="firepit"/><path d="M${-w / 2 - 30} ${l / 4}q8 5 16 0" class="hammock"/>`;
+  } else if (c.slug === 'toluma') { // long log house at the forest edge, gable roof, terrace for the group to the west
+    body = box(-w / 2, -l / 2, w, l, ROOF.toluma) + ridge(0, -l / 2, 0, l / 2);
+    under = box(-w / 2 - 9, -l / 4, 9, l / 2, 'var(--deck)');
     win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 6}" width="3" height="${l - 12}"/>`;
   }
   const [rx, ry, rw, rh] = ringBox;
