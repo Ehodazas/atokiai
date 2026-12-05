@@ -71,6 +71,28 @@
     return { lines, total: lines.reduce((t, l) => t + l[1], 0) };
   }
   const breakdownHTML = q => `<table class="bd"><tbody>${q.lines.map(([l, v]) => `<tr><td>${l}</td><td>${eur(v)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${S.price.total}</td><td class="total" data-testid="total">${eur(q.total)}</td></tr></tfoot></table>`;
+  // Nearest stays of the same length (up to 3 weeks either way) that pass the same rules and are free
+  // for at least one suitable cabin in `list` – computed only from the availability data.
+  function alternatives(chk, list, max = 3) {
+    const n = chk.nights.length, out = [];
+    for (let k = 1; k <= 21 && out.length < max; k++) for (const sgn of [1, -1]) {
+      const a = chk.a + sgn * k * DAY; if (a < today || out.length >= max) continue;
+      const t = { in: iso(a), out: iso(a + n * DAY) }; const c2 = check({ ...st, ...t });
+      if (!c2.ok) continue;
+      const free = list.filter(c => fits(c) && isFree(c.slug, c2.a, c2.b));
+      if (free.length) out.push({ ...t, chk: c2, free });
+    }
+    return out.sort((x, y) => x.chk.a - y.chk.a);
+  }
+  const altHTML = (alts, names) => !alts.length ? '' : `<div class="alts" data-testid="alt-dates"><p class="alts__h">${S.plan.altH}</p><ul class="alts__list">${alts.map(x =>
+    `<li><button type="button" class="alts__btn" data-alt-in="${x.in}" data-alt-out="${x.out}">${rangeTxt(x.chk)}${names ? `<span class="alts__names">${x.free.map(c => c.name).join(', ')}</span>` : ''}</button></li>`).join('')}</ul></div>`;
+  // Clicking a suggestion sets the dates in the form and re-renders that view.
+  const onAlt = (root, form, after) => root.addEventListener('click', e => {
+    const b = e.target.closest('[data-alt-in]'); if (!b) return;
+    st.in = b.dataset.altIn; st.out = b.dataset.altOut;
+    ['in', 'out'].forEach(k => { const f = $(`[data-field=${k}]`, form); if (f) f.value = st[k]; });
+    after();
+  });
   // "liepos 2–5" / "2 – 5 July"; older browsers without formatRange get two short dates.
   const rangeFmt = new Intl.DateTimeFormat(D.locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
   const rangeTxt = chk => rangeFmt.formatRange ? rangeFmt.formatRange(chk.a, chk.b) : `${dayFmt.format(chk.a)} – ${dayFmt.format(chk.b)}`;
@@ -119,6 +141,8 @@
   if (plan) {
     const search = $('[data-search]'); const card = $('#cabin-card'); const body = $('[data-card-body]', card);
     let current = null; let lastPin = null;
+    const altsHome = document.createElement('div'); $('[data-testid=plan-none]').before(altsHome);
+    onAlt(altsHome, search, () => { showErr(search, ''); syncUrl(); renderPlan(true); });
     bindFields(search, () => showErr(search, ''));
     search.addEventListener('submit', e => {
       e.preventDefault();
@@ -143,6 +167,7 @@
         : free ? (lt ? `Laisvi ${free} iš 5 namelių, ${rangeTxt(chk)}.` : `${free} of 5 cabins available, ${rangeTxt(chk)}.`)
         : (lt ? 'Šiomis datomis tinkamų laisvų namelių nėra.' : 'No suitable cabins are free on these dates.');
       $('[data-testid=plan-none]').hidden = !(chk.ok && !free);
+      altsHome.innerHTML = chk.ok && !free ? altHTML(alternatives(chk, D.cabins), true) : '';
       if (current) openCard(current, false);
       renderBar(chk);
     }
@@ -212,6 +237,7 @@
     if (bar && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => bar.classList.toggle('is-away', e.isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(box);
     if (!c.pets) st.pet = false;
     bindFields(form, render);
+    onAlt(out, form, () => render('in'));
     function render(k) {
       if (k === 'in' && toUTC(st.in)) view = startOf(toUTC(st.in));
       const chk = check(); syncUrl();
@@ -221,7 +247,7 @@
       if (chk.ok) {
         const s = status(c, chk);
         if (s === 'free') { const q = quote(c, chk); out.classList.add('is-updating'); out.innerHTML = `<p>${rangeTxt(chk)}, ${nightsTxt(chk.nights.length)}</p>${breakdownHTML(q)}`; requestAnimationFrame(() => out.classList.remove('is-updating')); barTxt = `${S.price.total}: ${eur(q.total)}`; barDates = `${rangeTxt(chk)} · ${nightsTxt(chk.nights.length)}`; }
-        else out.innerHTML = `<p class="field-error">${s === 'booked' ? S.enquiry.errBooked : S.enquiry.errUnfit}</p>`;
+        else out.innerHTML = `<p class="field-error">${s === 'booked' ? S.enquiry.errBooked : S.enquiry.errUnfit}</p>${s === 'booked' ? altHTML(alternatives(chk, [c]), false) : ''}`;
       } else out.innerHTML = `<p class="muted">${st.in && !st.out ? S.cal.hint : S.price.pick}</p>`;
       const q = query({ cabin: c.slug }, ['cabin', 'in', 'out', 'ad', 'ch', 'pet', 'sauna', 'tub']);
       $$('[data-enquiry-link]').forEach(a => { a.href = `${D.routes.enquiry}?${q}`; });
@@ -299,6 +325,8 @@
     sel.value = st.cabin;
     let type = 'booking';
     bindFields(enq, render);
+    const altsEnq = document.createElement('div'); $('[data-testid=avail-error]', enq).after(altsEnq);
+    onAlt(altsEnq, enq, () => render('in'));
     $$('input[name=type]', enq).forEach(r => r.addEventListener('change', () => { type = r.value; render(); }));
     function avail() {
       const c = cabinBy(st.cabin); const chk = check();
@@ -321,6 +349,7 @@
       const dateErr = r.field === 'dates' && !check().empty ? r.err : '';
       showErr(enq, dateErr);
       const ae = $('[data-testid=avail-error]', enq); ae.hidden = r.field !== 'cabin'; ae.textContent = r.field === 'cabin' ? r.err : '';
+      altsEnq.innerHTML = r.err === S.enquiry.errBooked ? altHTML(alternatives(r.chk, [r.c]), false) : '';
       sel.toggleAttribute('aria-invalid', r.field === 'cabin'); if (r.field !== 'cabin') sel.removeAttribute('aria-invalid');
       sum.innerHTML = r.err ? `<p class="muted">${r.field === 'cabin' ? r.err : S.price.pick}</p>` : `<p><strong>${r.c.name}</strong>, ${rangeTxt(r.chk)}, ${guestsTxt(st.ad + st.ch)}</p>${breakdownHTML(quote(r.c, r.chk))}`;
     }

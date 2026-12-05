@@ -305,7 +305,7 @@ function home(lang) {
   <div class="wrap index__grid">
     <div class="index__head"><h2 id="index-h">${s.cabinsH}</h2><p>${s.cabinsIntro}</p><p><a class="link" href="${link(lang, 'cabins')}" data-keep>${s.cabinsAll}</a></p></div>
     <ol class="index__list" data-testid="cabin-index">${cabins.map(c => `<li><a href="${link(lang, 'cabin', c.slug)}" data-keep>
-      <span class="index__name" data-vt-t="${c.slug}">${c.name}</span><span class="index__kicker">${c[lang].kicker}</span><span class="index__price">${s.card.from(c.base)}</span></a></li>`).join('')}</ol>
+      <span class="index__name" data-vt-t="${c.slug}">${c.name}</span><span class="index__kicker">${c[lang].kicker}</span><span class="index__price">${s.card.from(c.base)} <span class="index__unit">${s.price.perNightShort}</span></span></a></li>`).join('')}</ol>
   </div>
 </section>
 

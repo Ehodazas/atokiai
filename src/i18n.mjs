@@ -46,6 +46,7 @@ export const t = {
       legendFree: 'Laisvas', legendBooked: 'Užimtas', legendUnfit: 'Netinka pagal svečius',
       resultAll: 'Rodomi visi 5 nameliai. Pasirinkite datas, kad matytumėte užimtumą.',
       result: (f, n) => f === 0 ? 'Šiomis datomis tinkamų laisvų namelių nėra.' : `Laisvi ${f} iš ${n} namelių.`,
+      altH: 'Artimiausios laisvos datos tokiai pat trukmei:',
       noneHelp: 'Neradote tinkamų datų? Parašykite – pasiūlysime artimiausias laisvas.',
       free: 'Laisvas', booked: 'Užimtas', unfit: 'Netinka', unfitCap: c => `Telpa iki ${c} žm.`, unfitPet: 'Be augintinių',
       persons: c => `iki ${c} žm.`,
@@ -161,7 +162,7 @@ export const t = {
       errUnfit: 'Šis namelis netinka pasirinktam svečių skaičiui ar augintiniui.',
       errAmount: 'Įveskite kupono sumą nuo 50 €.',
       errSummary: 'Patikrinkite pažymėtus laukus.',
-      success: 'Užklausą parengėte. [DEMO] Tai demonstracinė svetainė, todėl ji niekur neišsiųsta. Tikroje svetainėje atsakytume per 1 darbo dieną.',
+      success: 'Užklausą parengėte. Tai dar ne rezervacija: laisvas datas patvirtiname el. paštu per 1 darbo dieną. [DEMO] Ši svetainė demonstracinė, todėl užklausa niekur neišsiųsta.',
       again: 'Nauja užklausa',
     },
     footer: {
@@ -206,6 +207,7 @@ export const t = {
       legendFree: 'Available', legendBooked: 'Booked', legendUnfit: 'Not suitable for your group',
       resultAll: 'Showing all 5 cabins. Pick dates to see availability.',
       result: (f, n) => f === 0 ? 'No suitable cabins are free on these dates.' : `${f} of ${n} cabins available.`,
+      altH: 'Nearest available dates for the same length of stay:',
       noneHelp: 'No dates that work? Write to us and we will suggest the nearest free ones.',
       free: 'Available', booked: 'Booked', unfit: 'Not suitable', unfitCap: c => `Sleeps up to ${c}`, unfitPet: 'No pets',
       persons: c => `sleeps ${c}`,
@@ -321,7 +323,7 @@ export const t = {
       errUnfit: 'This cabin does not suit your number of guests or pet.',
       errAmount: 'Enter a voucher amount of at least €50.',
       errSummary: 'Please check the highlighted fields.',
-      success: 'Your enquiry is ready. [DEMO] This is a demo website, so it was not sent. On a real site we would reply within 1 working day.',
+      success: 'Your enquiry is ready. This is not yet a booking: we confirm free dates by email within 1 working day. [DEMO] This is a demo website, so the enquiry was not sent.',
       again: 'New enquiry',
     },
     footer: {

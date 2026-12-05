@@ -375,3 +375,24 @@ test.describe('phone booking bar on cabin pages @booking-form', () => {
     await expect(bar.getByRole('link')).toHaveAttribute('href', /uzklausa\?cabin=krantas&in=2027-07-02&out=2027-07-05/);
   });
 });
+
+test.describe('nearest free dates when the chosen ones are taken @search', () => {
+  test('home: nothing free for 6 guests → suggestions from the availability data, one click applies them', async ({ page }) => {
+    await page.goto('?in=2026-12-31&out=2027-01-02&ad=6'); // only Toluma sleeps 6; it is booked 2026-12-30 → 2027-01-02
+    await page.getByRole('button', { name: 'Rodyti laisvus namelius' }).click();
+    await expect(page.getByTestId('plan-result')).toContainText('nėra');
+    const alts = page.getByTestId('alt-dates');
+    await expect(alts.getByRole('button')).toHaveCount(3);
+    await expect(alts).toContainText('Toluma');
+    await alts.getByRole('button').first().click();
+    await expect(page.getByTestId('plan-result')).toContainText('Laisvi 1 iš 5');
+    await expect(page).toHaveURL(/in=2026-12-28&out=2026-12-30/);
+  });
+  test('cabin page: a booked stay offers the nearest free dates of the same length', async ({ page }) => {
+    await page.goto('nameliai/krantas' + q()); // Krantas is booked 2027-06-11 → 14
+    const pb = page.getByTestId('pricebox');
+    await pb.getByTestId('alt-dates').getByRole('button', { name: /birželio 8–10/ }).click();
+    await expect(page).toHaveURL(/in=2027-06-08&out=2027-06-10/);
+    await expect(pb.getByTestId('total')).toHaveText(eur(348)); // Tue 159 + Wed 159 (summer) + cleaning 30
+  });
+});
