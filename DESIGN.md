@@ -82,13 +82,17 @@ Atsisakyta: Saulės kelias, paros laiko tonas plane, rūko animacija, artimiausi
 - Paspaudus – apatinis lapas (~45 %): foto, suma, CTA, ‹ › kitam nameliui; uždaroma mygtuku, Esc.
 - Lipni apatinė juosta: datos, svečiai, „Keisti“. Po planu – namelių sąrašas (atvartai) su ta pačia informacija.
 
-## Motion plan (tik atsakas į veiksmą)
+## Motion plan (atsakas į veiksmą + 4 parašo momentai)
 | Animation | Purpose | Trigger | Tool | Reduced-motion |
 |---|---|---|---|---|
-| Nameliai „užsidega“ (langų šviesa 300 ms, nedidelis vėlinimas) | state | datos/svečiai | CSS transition | iškart |
+| A. Planas nusibraižo, nameliai „užsidega“ (krantas → takai → medžiai → nameliai → šviesa), ~3 s | signature | planas pirmą kartą matomas (IO 30 %) | CSS stroke-dashoffset + transitions, .pre/.run klasės | iškart galutinis vaizdas |
+| Žymos plane – paspaudžiamos nuo 0,35 s, animacija netrukdo | state | – | CSS | iškart |
+| B. Ryto rūkas pasitraukia, H1 žodžiai iškyla (tik pagrindinis, kartą per sesiją); nuotraukos priartinimas tik ≥1024 px | atmosphere | pirmas apsilankymas | iš anksto build metu sugeneruotos rūko tekstūros (webp, kraštai įrašyti) + CSS transform/opacity | nerodoma |
+| C. Katalogo nuotrauka tampa straipsnio viršeliu, pavadinimas keliauja kartu (pirmyn ir atgal) | continuity | navigacija katalogas/pagrindinis ↔ namelis | cross-document View Transitions + pageswap/pagereveal (src/assets/vt.js) | įprastas perkrovimas; nepalaikančios naršyklės – įprastas perkrovimas |
+| D. „Langinės atsiveria“ – 4 didelės nuotraukos (Krantas, Toluma kataloge, interjeras straipsnyje, valtis) | rhythm | slinkimas (scroll-driven view()) | CSS animation-timeline, @supports | statiška |
 | Namelio kortelė / apatinis lapas | orientation | paspaudimas plane | CSS transform | tik opacity |
 | Suma perskaičiuojama | feedback | datos/paslaugos | CSS/WAAPI ≤250 ms | iškart |
-Jokių sekcijų reveal, scroll hijacking, laukimo, dekoratyvių ciklų.
+Jokio scroll hijacking, netikrų krovimo ekranų, dekoratyvių ciklų. Animuojama tik transform/opacity/clip-path/stroke-dashoffset.
 
 ## Pages (LT + /en/, generuojama iš šablonų + JSON = 20 puslapių)
 1. **Pradžia (trumpa):** hero → planas su paieška ir kortele → namelių turinys (5 eilutės) → poilsio anonsas → „Gera žinoti“.
@@ -116,6 +120,7 @@ Kainodara [DEMO]: kiekviena naktis = bazė + 20 € (penkt./šešt. naktis) + 20
 - Nuotraukų keitimas: įkelti 35 failus į img/src/ tais pačiais pavadinimais (perrašo placeholderius) → `npm run img -- --force` → `npm run build`. Plotis/aukštis imami iš img/images.json automatiškai.
 
 ## Decisions log
+- 2026-12-05 – Judesys A–D (E atmesta): įgyvendinta ir patikrinta kadrais (360/390/1440), sumažinto judesio testais ir Lighthouse. Našumas: rūko kaukės įrašytos į tekstūrą (be CSS mask-image), transform-box tik animacijos metu, nuotraukos mastelis tik kompiuteryje – mobilaus TBT mediana grįžo į ankstesnės versijos lygį (~420 ms; matavimai šiame kompiuteryje svyruoja ±400 ms).
 - 2026-12-01 – Niša, pavadinimas ATOKIAI, principai iš Airbnb/Aesop/Unyoked + konkurentų (ANALIZE.md).
 - 2026-12-01 – Naršymas be datų; kainos prie namelių; vienas hero variantas (šviesus, tekstas virš foto).
 - 2026-12-01 – Kainodara: +20 € savaitgalio ir +20 € vasaros naktis, sumuojasi; min. 2 n. tik su penkt./šešt. naktimi.

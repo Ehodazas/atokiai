@@ -301,3 +301,29 @@ test.describe('full enquiry path @booking-form', () => {
     await expect(page.getByTestId('form-success')).toBeVisible();
   });
 });
+
+test.describe('signature motion @reduced-motion', () => {
+  test('reduced motion: no intro, plan fully drawn, no shutters', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./');
+    await expect(page.locator('html')).not.toHaveClass(/intro/);
+    await expect(page.locator('.mist')).toBeHidden();
+    await page.getByTestId('plan').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('plan')).not.toHaveClass(/pre|run/);
+    await page.goto('nameliai/');
+    const anim = await page.locator('[data-testid=cat-krantas] .cat__a').evaluate(el => getComputedStyle(el).animationName);
+    expect(anim).toBe('none');
+  });
+  test('intro plays once per session; plan is clickable while it draws', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.locator('html')).toHaveClass(/intro/);
+    await expect(page.getByTestId('plan')).toHaveClass(/pre/);
+    await page.getByTestId('plan').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('plan')).toHaveClass(/run/);
+    await page.getByTestId('pin-silas').click({ force: true });
+    await expect(page.getByTestId('cabin-card')).toBeVisible();
+    await expect(page.getByTestId('plan')).not.toHaveClass(/run/, { timeout: 8000 });
+    await page.goto('./');
+    await expect(page.locator('html')).not.toHaveClass(/intro/);
+  });
+});

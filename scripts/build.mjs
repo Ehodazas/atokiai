@@ -4,8 +4,10 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, rea
 import { dirname, join } from 'node:path';
 import { cabins, pricing, availability, shotNames } from '../src/data.mjs';
 import { t, routes } from '../src/i18n.mjs';
+import sharp from 'sharp';
 
 const OUT = 'dist';
+const VT_JS = readFileSync('src/assets/vt.js', 'utf8').split('\n').filter(l => !l.startsWith('//')).join('\n').trim();
 const cfg = JSON.parse(readFileSync('qa.config.json', 'utf8'));
 const BASE = cfg.basePath || '/';
 const imgs = existsSync('img/images.json') ? JSON.parse(readFileSync('img/images.json', 'utf8')) : {};
@@ -75,6 +77,7 @@ function scatter(poly, n, rmin, rmax, seed) {
 }
 const f1 = n => Math.round(n * 10) / 10;
 const trees = (list, cls) => list.map(([x, y, r]) => `<circle cx="${f1(x + r * .35)}" cy="${f1(y + r * .45)}" r="${f1(r)}" class="tshadow"/>`).join('') + list.map(([x, y, r]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" class="${cls}"/>`).join('');
+const bands = (list, cls) => [200, 280, 360, 440, 600].map((lim, i, arr) => { const part = list.filter(([, y]) => y < lim && y >= (arr[i - 1] || 0)); return part.length ? `<g class="band" style="--b:${i}">${trees(part, cls)}</g>` : ''; }).join('');
 const PINE_T = scatter(PINES, 150, 3.4, 6, 7), BIRCH_T = scatter(BIRCH, 70, 5, 9, 11);
 const EDGE_T = scatter([[120, 440], [180, 470], [260, 450], [300, 420], [250, 410], [180, 430]], 12, 4, 7, 5)
   .concat(scatter([[200, 160], [270, 168], [282, 210], [240, 220]], 6, 4, 7, 3));
@@ -86,7 +89,7 @@ const line = p => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
 const M = 4.2;
 const ROOF = { rukas: '#2F3639', silas: '#8A5A3C', krantas: '#9A7550', liepa: '#2E3431', toluma: '#34413A' };
 const ROT = { rukas: 0, silas: -12, krantas: 0, liepa: 0, toluma: 8 };
-function cabinShape(c) {
+function cabinShape(c, i = 0, sfx = '') {
   const [cx, cy] = C[c.slug]; const w = c.size[0] * M, l = c.size[1] * M;
   const ridge = (x1, y1, x2, y2) => `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" class="ridge"/>`;
   const box = (x, y, bw, bh, fill) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(bw)}" height="${f1(bh)}" fill="${fill}"/>`;
@@ -113,31 +116,31 @@ function cabinShape(c) {
     win = `<rect class="win" x="${-w / 2 - 1.5}" y="${-l / 2 + 6}" width="3" height="${l - 12}"/>`;
   }
   const [rx, ry, rw, rh] = ringBox;
-  return `<g class="cabin" id="plan-${c.slug}" data-cabin="${c.slug}" transform="translate(${cx} ${cy}) rotate(${ROT[c.slug]})">
-    <rect class="ring" x="${f1(rx - 8)}" y="${f1(ry - 10)}" width="${f1(rw + 16)}" height="${f1(rh + 20)}" rx="3"/>
-    <rect class="bshadow" x="${f1(rx + 3)}" y="${f1(ry + 4)}" width="${f1(rw)}" height="${f1(rh)}"/>${under}${body}${win}</g>`;
+  return `<g class="cabin" id="plan-${c.slug}" data-cabin="${c.slug}" style="--i:${i}" transform="translate(${cx} ${cy}) rotate(${ROT[c.slug]})">
+    <circle class="glow" r="${f1(Math.max(rw, rh) * .95)}" fill="url(#glow${sfx})"/>
+    <g class="cabin__in"><rect class="ring" x="${f1(rx - 8)}" y="${f1(ry - 10)}" width="${f1(rw + 16)}" height="${f1(rh + 20)}" rx="3"/><rect class="bshadow" x="${f1(rx + 3)}" y="${f1(ry + 4)}" width="${f1(rw)}" height="${f1(rh)}"/>${under}${body}${win}</g></g>`;
 }
 
 function planSVG(lang, mini = null) {
   const s = t[lang].plan; const sfx = mini ? '-m' : '';
   const svg = `<svg class="plan__svg" viewBox="0 0 400 560" ${mini ? 'aria-hidden="true"' : `role="img" aria-label="${esc(s.intro)}"`} focusable="false" xmlns="http://www.w3.org/2000/svg">
-  <defs><clipPath id="clip${sfx}"><rect width="400" height="560"/></clipPath></defs>
+  <defs><clipPath id="clip${sfx}"><rect width="400" height="560"/></clipPath><radialGradient id="glow${sfx}"><stop offset="0" stop-color="#F6D58C" stop-opacity=".95"/><stop offset=".45" stop-color="#F0C776" stop-opacity=".45"/><stop offset="1" stop-color="#F0C776" stop-opacity="0"/></radialGradient></defs>
   <g clip-path="url(#clip${sfx})">
   <rect width="400" height="560" class="land"/>
   <path d="${poly(MEADOW)}" class="meadow"/><path d="${grass}" class="grass"/>
-  <g class="hill"><ellipse cx="322" cy="236" rx="58" ry="74" transform="rotate(18 322 236)"/><ellipse cx="322" cy="236" rx="76" ry="94" transform="rotate(18 322 236)"/><ellipse cx="320" cy="238" rx="96" ry="116" transform="rotate(18 320 238)"/></g>
+  <g class="hill"><ellipse pathLength="1" class="d" style="--d:.75s" cx="322" cy="236" rx="58" ry="74" transform="rotate(18 322 236)"/><ellipse pathLength="1" class="d" style="--d:.9s" cx="322" cy="236" rx="76" ry="94" transform="rotate(18 322 236)"/><ellipse pathLength="1" class="d" style="--d:1.05s" cx="320" cy="238" rx="96" ry="116" transform="rotate(18 320 238)"/></g>
   <path d="M195 560L195 526M205 560L205 526" class="road-edge"/><rect x="195" y="520" width="10" height="40" class="road"/>
   <g class="parking"><rect x="172" y="498" width="56" height="28" rx="2"/><path d="M186 498v10M200 498v10M214 498v10"/></g>
-  ${PATHS.map(p => `<path d="${line(p)}" class="path"/>`).join('')}
+  ${PATHS.map((p, i) => `<path d="${line(p)}" pathLength="1" class="path d" style="--d:${(0.55 + i * 0.09).toFixed(2)}s"/>`).join('')}
   <path d="${LAKE}" class="lake"/>
-  <path d="${LAKE}" class="bank" transform="translate(0 -4)"/>
-  <path d="M0 84C70 96 140 74 220 86C290 96 344 80 400 86" class="depth"/><path d="M0 52C90 62 170 42 250 52C320 60 362 46 400 50" class="depth"/><path d="M0 22C100 30 180 14 260 22C330 28 370 18 400 20" class="depth"/>
+  <path d="${LAKE}" pathLength="1" class="bank d" style="--d:0s;--len:1.4s" transform="translate(0 -4)"/>
+  <path d="M0 84C70 96 140 74 220 86C290 96 344 80 400 86" pathLength="1" class="depth d" style="--d:.25s"/><path d="M0 52C90 62 170 42 250 52C320 60 362 46 400 50" pathLength="1" class="depth d" style="--d:.4s"/><path d="M0 22C100 30 180 14 260 22C330 28 370 18 400 20" pathLength="1" class="depth d" style="--d:.55s"/>
   <g class="reeds">${reeds}</g>
-  <g class="pines">${trees(PINE_T, 'pine')}</g>
-  <g class="birches">${trees(BIRCH_T.concat(EDGE_T), 'birch')}</g>
-  <circle cx="242" cy="318" r="27" class="tshadow"/><circle cx="236" cy="312" r="26" class="linden"/><circle cx="236" cy="312" r="16" class="linden-in"/><circle cx="236" cy="312" r="7" class="linden-in"/>
+  <g class="pines">${bands(PINE_T, 'pine')}</g>
+  <g class="birches">${bands(BIRCH_T.concat(EDGE_T), 'birch')}</g>
+  <g class="band" style="--b:2"><circle cx="242" cy="318" r="27" class="tshadow"/><circle cx="236" cy="312" r="26" class="linden"/><circle cx="236" cy="312" r="16" class="linden-in"/><circle cx="236" cy="312" r="7" class="linden-in"/></g>
   <g transform="translate(138 152)"><rect x="-3" y="-38" width="6" height="26" class="deck"/><rect x="-6" y="-10" width="12" height="18" rx="6" class="sauna"/><path d="M-6 -4H6M-6 2H6" class="ridge"/><circle cx="15" cy="2" r="6" class="tub"/></g>
-  ${cabins.map(cabinShape).join('')}
+  ${cabins.map((c, i) => cabinShape(c, i, sfx)).join('')}
   <text x="200" y="546" class="plan__txt" text-anchor="middle">${esc(s.parking)}</text>
   <text x="146" y="176" class="plan__txt" text-anchor="middle">${esc(s.shared).split(/ (?=ir |and )/).map((p, i) => `<tspan x="146" dy="${i ? 13 : 0}">${p}</tspan>`).join('')}</text>
   <g transform="translate(374 512)" class="compass"><circle r="11" class="compass__ring"/><path d="M0 -9L4 4L0 1L-4 4Z"/><text y="24" text-anchor="middle" class="plan__txt">${s.north}</text></g>
@@ -180,6 +183,8 @@ function layout({ lang, title, desc, body, alt, current = '' }) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
 <link rel="preload" href="${BASE}fonts/spectral-latin-ext-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${BASE}fonts/instrument-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+${current === 'home' ? `<script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('atk-intro')){document.documentElement.classList.add('intro');sessionStorage.setItem('atk-intro','1')}}catch(e){}</script>
+` : ''}<script>${VT_JS}</script>
 <link rel="stylesheet" href="${BASE}assets/main.css">
 <link rel="icon" href="${BASE}assets/icon.svg" type="image/svg+xml">
 <script type="application/json" id="site-data">${clientData(lang)}</script>
@@ -242,18 +247,20 @@ const knowBlock = lang => { const s = t[lang];
   </div></section>`; };
 
 // ---------- Home ----------
+// B. Mist: fractal-noise fog pre-rendered at build time (scripts/build.mjs → assets/mist-*.webp); the browser only translates/fades it.
+const mist = id => `<div class="mist__l mist__l--${id}"></div>`;
 function home(lang) {
   const s = t[lang];
   const body = `
 <section class="hero" aria-labelledby="hero-h">
   <div class="wrap hero__grid">
-    <h1 id="hero-h">${s.hero.h1}</h1>
+    <h1 id="hero-h">${s.hero.h1.split(' ').map((w, i) => `<span class="w" style="--w:${i}"><span>${w}</span></span>`).join(' ')}</h1>
     <div class="hero__aside">
       <p class="hero__sub">${s.hero.sub}</p>
       <a class="btn" href="#paieska" data-testid="primary-cta">${s.hero.cta}</a>
     </div>
   </div>
-  <figure class="hero__fig">${heroPic(s.hero.caption)}<figcaption class="wrap caption">${s.hero.caption}</figcaption></figure>
+  <figure class="hero__fig"><div class="hero__media">${heroPic(s.hero.caption)}<div class="mist" aria-hidden="true">${mist('a')}${mist('b')}</div></div><figcaption class="wrap caption">${s.hero.caption}</figcaption></figure>
 </section>
 
 <section id="teritorija" class="plan-sec" aria-labelledby="plan-h">
@@ -271,7 +278,7 @@ function home(lang) {
     </div>
     <div class="plan" data-testid="plan" data-state="all">
       ${planSVG(lang)}
-      ${cabins.map(c => `<button type="button" class="pin" data-cabin="${c.slug}" data-testid="pin-${c.slug}" style="--x:${c.label.x}%;--y:${c.label.y}%" aria-haspopup="dialog" aria-controls="cabin-card">
+      ${cabins.map(c => `<button type="button" class="pin" data-cabin="${c.slug}" data-testid="pin-${c.slug}" style="--x:${c.label.x}%;--y:${c.label.y}%;--i:${cabins.indexOf(c)}" aria-haspopup="dialog" aria-controls="cabin-card">
         <span class="pin__dot" aria-hidden="true"></span><span class="pin__name">${c.name}</span><span class="pin__meta">${s.plan.persons(c.cap)}</span><span class="pin__state" data-state-text></span></button>`).join('')}
       <p class="plan__note">${s.plan.note}</p>
     </div>
@@ -297,7 +304,7 @@ function home(lang) {
   <div class="wrap index__grid">
     <div class="index__head"><h2 id="index-h">${s.cabinsH}</h2><p>${s.cabinsIntro}</p><p><a class="link" href="${link(lang, 'cabins')}" data-keep>${s.cabinsAll}</a></p></div>
     <ol class="index__list" data-testid="cabin-index">${cabins.map(c => `<li><a href="${link(lang, 'cabin', c.slug)}" data-keep>
-      <span class="index__name">${c.name}</span><span class="index__kicker">${c[lang].kicker}</span><span class="index__price">${s.card.from(c.base)}</span></a></li>`).join('')}</ol>
+      <span class="index__name" data-vt-t="${c.slug}">${c.name}</span><span class="index__kicker">${c[lang].kicker}</span><span class="index__price">${s.card.from(c.base)}</span></a></li>`).join('')}</ol>
   </div>
 </section>
 
@@ -318,8 +325,8 @@ ${knowBlock(lang)}
 function catalogue(lang) {
   const s = t[lang];
   const meta = c => `<p class="cat__meta">${s.plan.persons(c.cap)}, ${c.area} m², ${s.card.from(c.base)} ${s.card.perNight}</p>`;
-  const text = (c, h = 'h2') => `<div class="cat__text"><p class="kicker">${c[lang].kicker}</p><${h} class="cat__name"><a href="${link(lang, 'cabin', c.slug)}" data-keep>${c.name}</a></${h}><p>${c[lang].lead}</p>${meta(c)}</div>`;
-  const P = (c, i, sizes, lcp = false) => !has(shot(c, i)) ? '' : pic(shot(c, i), { alt: c[lang].caption[i], sizes, eager: lcp, priority: lcp });
+  const text = (c, h = 'h2') => `<div class="cat__text"><p class="kicker">${c[lang].kicker}</p><${h} class="cat__name" data-vt-t="${c.slug}"><a href="${link(lang, 'cabin', c.slug)}" data-keep>${c.name}</a></${h}><p>${c[lang].lead}</p>${meta(c)}</div>`;
+  const P = (c, i, sizes, lcp = false) => !has(shot(c, i)) ? '' : pic(shot(c, i), { alt: c[lang].caption[i], sizes, eager: lcp || i === 0, priority: lcp });
   const [r, si, k, l, to] = cabins;
   const body = `
 <div class="wrap cat__head"><h1>${s.nav.cabins}</h1><p class="lead">${s.cabinsIntro}</p></div>
@@ -329,7 +336,8 @@ function catalogue(lang) {
 <article class="cat cat--liepa" data-testid="cat-liepa"><div class="wrap cat__grid"><div class="cat__a">${P(l, 0, '(min-width: 900px) 50vw, 100vw')}</div><div class="cat__b">${P(l, 1, '(min-width: 900px) 30vw, 70vw')}</div>${text(l)}</div></article>
 <article class="cat cat--toluma" data-testid="cat-toluma"><div class="wrap cat__grid">${text(to)}<div class="cat__a">${P(to, 0, '(min-width: 900px) 75vw, 100vw')}</div></div></article>
 <div class="wrap cat__foot"><a class="btn btn--ghost" href="${link(lang, 'home')}#teritorija" data-keep>${s.nav.plan}</a></div>`;
-  return layout({ lang, title: s.cabinsMeta[0], desc: s.cabinsMeta[1], body, current: 'cabins', alt: { lt: route('lt', 'cabins'), en: route('en', 'cabins') } });
+  const shared = cabins.reduce((h, c) => h.replace(new RegExp(`(data-testid="cat-${c.slug}"[\\s\\S]*?<div class="cat__a[^"]*")`), `$1 data-vt-ph="${c.slug}"`), body);
+  return layout({ lang, title: s.cabinsMeta[0], desc: s.cabinsMeta[1], body: shared, current: 'cabins', alt: { lt: route('lt', 'cabins'), en: route('en', 'cabins') } });
 }
 
 // ---------- Stay ----------
@@ -357,10 +365,10 @@ function cabinPage(lang, c) {
   <header class="wrap cabin__head">
     <p class="cabin__back"><a class="link link--back" href="${link(lang, 'cabins')}" data-keep>${s.cabinsAll}</a></p>
     <p class="kicker">${L.kicker}</p>
-    <h1 class="cabin__name">${c.name}</h1>
+    <h1 class="cabin__name" style="view-transition-name:t-${c.slug};view-transition-class:tt">${c.name}</h1>
     <p class="cabin__lead">${L.lead}</p>
   </header>
-  <figure class="cabin__cover gal">${pic(shot(c, 0), { alt: L.caption[0], eager: true, priority: true })}${zoom(0)}<figcaption class="caption">${L.caption[0]}</figcaption></figure>
+  <figure class="cabin__cover gal">${pic(shot(c, 0), { alt: L.caption[0], eager: true, priority: true }).replace('<picture', `<picture style="view-transition-name:ph-${c.slug};view-transition-class:ph"`)}${zoom(0)}<figcaption class="caption">${L.caption[0]}</figcaption></figure>
   <div class="wrap cabin__grid">
     <div class="cabin__main">
       <p class="cabin__story">${L.story}</p>
@@ -483,6 +491,9 @@ for (const lang of ['lt', 'en']) {
 }
 writeFileSync(join(OUT, '404.html'), notFound());
 cpSync('src/assets', join(OUT, 'assets'), { recursive: true });
+const fog = (fx, fy, seed) => `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240"><filter id="f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="${fx} ${fy}" numOctaves="4" seed="${seed}"/><feColorMatrix values="0 0 0 0 0.96  0 0 0 0 0.955  0 0 0 0 0.945  0 0 0 2.4 -0.95"/><feGaussianBlur stdDeviation="3.5"/></filter><linearGradient id="h"><stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><linearGradient id="v" x2="0" y2="1"><stop offset=".05" stop-color="#000"/><stop offset=".4" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="mh"><rect width="640" height="240" fill="url(#h)"/></mask><mask id="mv"><rect width="640" height="240" fill="url(#v)"/></mask><g mask="url(#mv)"><g mask="url(#mh)"><rect width="640" height="240" filter="url(#f)"/></g></g></svg>`; // edge fades baked in: no CSS mask-image at runtime
+for (const [n, fx, fy, seed] of [['a', 0.0056, 0.02, 3], ['b', 0.0085, 0.032, 11]])
+  await sharp(Buffer.from(fog(fx, fy, seed))).resize(480, 180).webp({ quality: 82, alphaQuality: 90 }).toFile(join(OUT, 'assets', `mist-${n}.webp`));
 mkdirSync(join(OUT, 'fonts'), { recursive: true });
 for (const [pkg, ws] of [['spectral', ['300', '400']], ['instrument-sans', ['400', '500', '600']]])
   for (const w of ws) for (const sub of ['latin', 'latin-ext'])

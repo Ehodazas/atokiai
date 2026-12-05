@@ -185,6 +185,17 @@
     $('[data-testid=search-change]', bar).addEventListener('click', e => { e.preventDefault(); search.scrollIntoView({ block: 'center' }); $('[data-field=in]', search).focus({ preventScroll: true }); });
     const chk0 = check(); if (!chk0.ok && !chk0.empty) showErr(search, chk0.err);
     renderPlan(false);
+
+    // A. First sight of the plan: it draws itself, then the lights come on. Interactive throughout.
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+      plan.classList.add('pre');
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return; io.disconnect();
+        plan.classList.add('run'); plan.getBoundingClientRect(); plan.classList.remove('pre');
+        setTimeout(() => plan.classList.remove('run'), 4400);
+      }, { threshold: 0.3 });
+      io.observe(plan);
+    }
   }
 
   // ---------- Cabin page: price box ----------
