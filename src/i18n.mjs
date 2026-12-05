@@ -60,7 +60,7 @@ export const t = {
     price: {
       h: 'Kaina', nights: 'Nakvynės', weekend: 'savaitgalio', summer: 'vasaros', cleaning: 'Valymas', total: 'Iš viso',
       sauna: 'Pirtis (3 val.)', tub: 'Kubilas (vienas vakaras)', pet: 'Šuo', perNightShort: '/ naktį',
-      table: ['Ne sezono metu', 'Vasarą (06-01–08-31)'], days: ['Sek.–ket.', 'Penkt., šešt.'],
+      table: ['Ne sezono metu', 'Vasarą (birželio–rugpjūčio mėn.)'], days: ['Sek.–ket.', 'Penkt., šešt.'],
       pick: 'Pasirinkite datas – suma bus suskaičiuota čia.',
       included: 'Įskaičiuota: patalynė, rankšluosčiai, malkos, kava ir arbata.',
       ownSauna: 'Sava pirtis įskaičiuota',
@@ -124,7 +124,7 @@ export const t = {
         items: [
           ['Atvykimas ir išvykimas', 'Atvykimas nuo 15:00, išvykimas iki 11:00. Raktai – rakinamoje dėžutėje, kodą atsiųsime dieną prieš atvykimą.'],
           ['Mažiausias naktų skaičius', 'Jei viešnagė apima penktadienio ar šeštadienio naktį – mažiausiai 2 naktys. Kitomis dienomis galima ir viena naktis.'],
-          ['Kaina', 'Kiekviena naktis skaičiuojama atskirai: penktadienio ir šeštadienio naktis +20 €, vasaros (06-01–08-31) naktis +20 €. Valymas – 30 € už viešnagę.'],
+          ['Kaina', 'Kiekviena naktis skaičiuojama atskirai: penktadienio ir šeštadienio naktis +20 €, vasaros (birželio–rugpjūčio) naktis +20 €. Valymas – 30 € už viešnagę.'],
           ['Užstatas ir mokėjimas', 'Patvirtinus užklausą, per 3 dienas sumokamas 30 % avansas. Likusi suma – likus 7 dienoms iki atvykimo.'],
           ['Atšaukimas', 'Atšaukus likus 14 ar daugiau dienų – avansas grąžinamas. Vėliau avansas negrąžinamas, bet datas galima vieną kartą perkelti.'],
           ['Augintiniai', 'Šuo leidžiamas tik Šile ir Liepoje: vienas, 15 € už naktį. Kituose nameliuose augintinių nepriimame.'],
