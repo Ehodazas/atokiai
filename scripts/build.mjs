@@ -30,7 +30,7 @@ const full = stem => { const v = (imgs[stem]?.variants || []).filter(x => x.form
 const fallback = stem => { const v = (imgs[stem]?.variants || []).filter(x => x.format === 'webp'); return v.length ? BASE + (v.find(x => x.width >= 800) || v.at(-1)).file : ''; };
 function pic(stem, { alt, sizes = '100vw', eager = false, priority = false, cls = '' }) {
   const [w, h] = dims(stem);
-  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${srcset(stem, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${srcset(stem, 'webp')}" sizes="${sizes}"><img src="${fallback(stem)}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? '' : 'loading="lazy" '}decoding="async"${priority ? ' fetchpriority="high"' : ''}></picture>`;
+  return `<picture${cls ? ` class="${cls}"` : ''}><source type="image/avif" srcset="${srcset(stem, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${srcset(stem, 'webp')}" sizes="${sizes}"><img src="${fallback(stem)}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? '' : 'loading="lazy" '}decoding="async"${priority ? ' fetchpriority="high"' : eager ? ' fetchpriority="low"' : ''}></picture>`;
 }
 const fig = (stem, alt, { sizes, cls = '', caption = true, eager, priority } = {}) => !has(stem) ? '' :
   `<figure class="${cls}">${pic(stem, { alt, sizes, eager, priority })}${caption ? `<figcaption class="caption">${alt}</figcaption>` : ''}</figure>`;
@@ -182,7 +182,8 @@ function layout({ lang, title, desc, body, alt, current = '' }) {
 <link rel="alternate" hreflang="lt" href="${SITE}${href(alt.lt)}"><link rel="alternate" hreflang="en" href="${SITE}${href(alt.en)}"><link rel="alternate" hreflang="x-default" href="${SITE}${href(alt.lt)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
 <link rel="preload" href="${BASE}fonts/spectral-latin-ext-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${BASE}fonts/instrument-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${BASE}fonts/spectral-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${BASE}fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 ${current === 'home' ? `<script>try{if(matchMedia('(prefers-reduced-motion: no-preference)').matches&&!sessionStorage.getItem('atk-intro')){document.documentElement.classList.add('intro');sessionStorage.setItem('atk-intro','1')}}catch(e){}</script>
 ` : ''}<script>${VT_JS}</script>
 <link rel="stylesheet" href="${BASE}assets/main.css">

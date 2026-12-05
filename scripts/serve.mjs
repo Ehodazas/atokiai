@@ -2,6 +2,7 @@
 // Serves <dir> under qa.config.json "basePath" (e.g. "/grindas/" like GitHub Pages project sites).
 // Usage: node scripts/serve.mjs [dir=.] [port=4173]
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, extname, resolve, sep } from 'node:path';
@@ -32,7 +33,11 @@ createServer(async (req, res) => {
   if (!target.startsWith(dir + sep) && target !== dir) { res.writeHead(403); return res.end(); }
   // GitHub Pages behaviour: /path → /path.html → /path/index.html → 404.html
   const found = (await file(target)) || (await file(target + '.html'));
-  if (found) { res.writeHead(200, { 'Content-Type': types[extname(found).toLowerCase()] || 'application/octet-stream' }); return res.end(await readFile(found)); }
+  if (found) { const type = types[extname(found).toLowerCase()] || 'application/octet-stream'; let body = await readFile(found);
+    // like GitHub Pages: text assets are sent gzip-compressed (Lighthouse then measures real transfer sizes)
+    const gz = /^(text[/]|application[/](json|xml)|image[/]svg)/.test(type) && /gzip/.test(req.headers['accept-encoding'] || '');
+    if (gz) body = gzipSync(body);
+    res.writeHead(200, { 'Content-Type': type, ...(gz ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}) }); return res.end(body); }
   const nf = await file(join(dir, '404.html'));
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(nf ? await readFile(nf) : 'Not found');
 }).listen(port, '127.0.0.1', () => console.log(`Serving ${dir} at http://127.0.0.1:${port}${base} (local only)`));

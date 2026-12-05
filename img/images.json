@@ -68,64 +68,64 @@
     "original": {
       "file": "img/src/bendri-pirtis.jpg",
       "width": 2400,
-      "height": 4267
+      "height": 1600
     },
     "variants": [
       {
         "file": "img/bendri-pirtis-480.avif",
         "format": "avif",
         "width": 480,
-        "height": 853,
-        "kb": 53
+        "height": 320,
+        "kb": 15
       },
       {
         "file": "img/bendri-pirtis-480.webp",
         "format": "webp",
         "width": 480,
-        "height": 853,
-        "kb": 97
+        "height": 320,
+        "kb": 25
       },
       {
         "file": "img/bendri-pirtis-800.avif",
         "format": "avif",
         "width": 800,
-        "height": 1422,
-        "kb": 147
+        "height": 533,
+        "kb": 38
       },
       {
         "file": "img/bendri-pirtis-800.webp",
         "format": "webp",
         "width": 800,
-        "height": 1422,
-        "kb": 270
+        "height": 533,
+        "kb": 65
       },
       {
         "file": "img/bendri-pirtis-1200.avif",
         "format": "avif",
         "width": 1200,
-        "height": 2134,
-        "kb": 344
+        "height": 800,
+        "kb": 81
       },
       {
         "file": "img/bendri-pirtis-1200.webp",
         "format": "webp",
         "width": 1200,
-        "height": 2134,
-        "kb": 623
+        "height": 800,
+        "kb": 139
       },
       {
         "file": "img/bendri-pirtis-1600.avif",
         "format": "avif",
         "width": 1600,
-        "height": 2845,
-        "kb": 586
+        "height": 1067,
+        "kb": 135
       },
       {
         "file": "img/bendri-pirtis-1600.webp",
         "format": "webp",
         "width": 1600,
-        "height": 2845,
-        "kb": 1050
+        "height": 1067,
+        "kb": 226
       }
     ]
   },

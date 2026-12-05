@@ -108,7 +108,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
 [aria-invalid=true] { border-color: var(--color-error); border-width: 2px; }
 .field--check { flex-direction: row; align-items: center; gap: var(--space-3); min-height: 44px; }
 .field--check input { width: 22px; height: 22px; min-height: 0; accent-color: var(--color-text); flex: none; }
-.field--check label { font-size: var(--step-0); font-weight: 400; }
+.field--check label { font-size: var(--step-0); font-weight: 400; align-self: stretch; display: flex; align-items: center; flex-wrap: wrap; column-gap: .3em; }
+/* the label also covers the checkbox, so the whole 44px row is the tap target */
+.field--check { position: relative; }
+.field--check input { position: relative; z-index: 1; }
+.field--check input + label { margin-left: calc(-22px - var(--space-3)); padding-left: calc(22px + var(--space-3)); cursor: pointer; }
+.field--check input:focus-visible { outline: 3px solid var(--color-text); outline-offset: 3px; }
 .field-error, .form-error { color: var(--color-error); font-size: var(--step--1); font-weight: 500; margin: var(--space-1) 0 0; grid-column: 1 / -1; }
 .form-error { padding: var(--space-3); border: 2px solid var(--color-error); border-radius: var(--radius); margin-bottom: var(--space-4); }
 fieldset { border: 0; padding: 0; margin: 0 0 var(--space-5); min-width: 0; }
@@ -361,8 +366,8 @@ table.bd tfoot td { border-top: 1px solid var(--color-text); padding-top: var(--
 .cal__nav:disabled { opacity: .35; cursor: default; }
 .cal table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9375rem; }
 .cal th { font-weight: 500; color: var(--color-muted); font-size: .875rem; padding: var(--space-2) 0; }
-.cal td { padding: 1px; text-align: center; }
-.cal__day { width: 100%; min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; border-radius: var(--radius); cursor: pointer; }
+.cal td { padding: 0; text-align: center; }
+.cal__day { width: 100%; min-height: 44px; border: 1px solid transparent; background-clip: padding-box; background: transparent; color: inherit; font: inherit; border-radius: var(--radius); cursor: pointer; }
 .cal__day:hover:not(:disabled) { background: var(--color-surface); }
 .cal__day.is-booked { color: var(--color-muted); text-decoration: line-through; background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(94, 107, 99, .14) 4px 5px); }
 .cal__day:disabled { cursor: default; }
@@ -568,3 +573,6 @@ html.intro .hero__aside, html.intro .hero__fig .caption { animation: quiet-in .9
 @keyframes shutter { from { clip-path: inset(0 50% 0 50%); animation-timing-function: cubic-bezier(.65, 0, .35, 1); } to { clip-path: inset(0 0 0 0); } }
 @keyframes zoom-late { from { opacity: 0; } }
 @keyframes shutter-settle { from { transform: scale(1.18); animation-timing-function: cubic-bezier(.2, 0, 0, 1); } to { transform: none; } }
+
+/* Narrow phones: calendar days stay ≥44px wide */
+@media (max-width: 479px) { .pricebox { padding: var(--space-4); } .pricebox .cal table { width: calc(100% + 16px); margin-inline: -8px; } }

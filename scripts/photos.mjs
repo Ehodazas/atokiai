@@ -28,11 +28,13 @@ for (const [from] of jobs) {
 if (missing.length) console.error(`Trūksta: ${[...new Set(missing)].join(', ')}`);
 if (small.length) { console.error(`Per mažos svetainei (reikia ≥${MIN_WIDTH} px pločio): ${[...new Set(small)].join(', ')}\nNiekas neperrašyta.`); process.exit(1); }
 
+// Frames always shown in one fixed crop: store them in that ratio so phones don't download hidden pixels.
+const CROP = { 'bendri-pirtis': 3 / 2 };
 mkdirSync('img/src', { recursive: true });
 let done = 0; const real = [];
 for (const [from, to] of jobs) {
   const src = files[norm(from)]; if (!src) continue; real.push(to);
-  await sharp(src).rotate().resize({ width: 2400, withoutEnlargement: true }).jpeg({ quality: 88, mozjpeg: true }).toFile(`img/src/${to}.jpg`);
+  await sharp(src).rotate().resize(CROP[to] ? { width: 2400, height: Math.round(2400 / CROP[to]), fit: 'cover', withoutEnlargement: true } : { width: 2400, withoutEnlargement: true }).jpeg({ quality: 88, mozjpeg: true }).toFile(`img/src/${to}.jpg`);
   done++;
 }
 writeFileSync('img/real.json', JSON.stringify(real, null, 1));

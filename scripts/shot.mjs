@@ -71,7 +71,8 @@ try {
       const visible = e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
       const small = [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[role=button]')]
         .filter(visible).filter(e => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; })
-        .filter(e => !(e.tagName === 'A' && e.closest('p,li') && getComputedStyle(e).display === 'inline')); // inline text links exempt
+        .filter(e => !(e.tagName === 'A' && e.closest('p,li') && getComputedStyle(e).display === 'inline')) // inline text links exempt
+        .filter(e => { if (e.tagName !== 'INPUT' || !e.labels || !e.labels.length) return true; const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const hidden = r.width <= 1 || getComputedStyle(e).opacity === '0'; return ![...e.labels].some(l => { const b = l.getBoundingClientRect(); return b.height >= 44 && b.width >= 44 && (hidden || (b.left <= cx + 2 && b.right >= cx && b.top <= cy && b.bottom >= cy)); }); }); // inputs covered by a ≥44px label are fine
       if (small.length) minor.push(`${small.length} tap targets <44px`);
       const imgs = [...document.images];
       const noAlt = imgs.filter(i => !i.hasAttribute('alt'));

@@ -120,6 +120,7 @@ Kainodara [DEMO]: kiekviena naktis = bazė + 20 € (penkt./šešt. naktis) + 20
 - Nuotraukų keitimas: įkelti 35 failus į img/src/ tais pačiais pavadinimais (perrašo placeholderius) → `npm run img -- --force` → `npm run build`. Plotis/aukštis imami iš img/images.json automatiškai.
 
 ## Decisions log
+- 2026-12-05 – Galutinis šlifavimas: kalendoriaus langeliai ≥44 px ir 360 px ekrane (kainos bloko vidinė paraštė telefone 16 px), varnelių etiketė dengia visą 44 px eilutę; LCP ≤2,4 s visuose puslapiuose (vietinis serveris suspaudžia kaip GitHub Pages, preload – pagrindiniai šriftų failai, pirties kadras saugomas 3:2, kitos katalogo nuotraukos fetchpriority=low). Keistinos nuotraukos (ne Rytų Lietuvos gamta): Rūkas 01, 06; Krantas 01, 02, 05, 06; Toluma 01, 02; bendri-kubilas; rizika – hero (stačios kalvos).
 - 2026-12-05 – Judesys A–D (E atmesta): įgyvendinta ir patikrinta kadrais (360/390/1440), sumažinto judesio testais ir Lighthouse. Našumas: rūko kaukės įrašytos į tekstūrą (be CSS mask-image), transform-box tik animacijos metu, nuotraukos mastelis tik kompiuteryje – mobilaus TBT mediana grįžo į ankstesnės versijos lygį (~420 ms; matavimai šiame kompiuteryje svyruoja ±400 ms).
 - 2026-12-01 – Niša, pavadinimas ATOKIAI, principai iš Airbnb/Aesop/Unyoked + konkurentų (ANALIZE.md).
 - 2026-12-01 – Naršymas be datų; kainos prie namelių; vienas hero variantas (šviesus, tekstas virš foto).

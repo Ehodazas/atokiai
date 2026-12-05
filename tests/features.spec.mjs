@@ -327,3 +327,34 @@ test.describe('signature motion @reduced-motion', () => {
     await expect(page.locator('html')).not.toHaveClass(/intro/);
   });
 });
+
+test.describe('phone path: calendar → price → enquiry @booking-form', () => {
+  test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
+  test('dates from the calendar and an extra reach the enquiry; 44px targets', async ({ page }) => {
+    await page.goto('nameliai/silas' + q());
+    const cal = page.getByTestId('calendar');
+    const day = cal.locator('[data-day="2027-06-22"]');
+    expect((await day.boundingBox()).width).toBeGreaterThanOrEqual(44);
+    await day.click();
+    await cal.locator('[data-day="2027-06-24"]').click();
+    const pb = page.getByTestId('pricebox');
+    // tap the checkbox square itself: the label row covering it is the 44px target
+    const tub = pb.getByLabel(/Kubilas/);
+    await tub.scrollIntoViewIfNeeded();
+    const box = await tub.boundingBox();
+    const row = await pb.locator('label', { hasText: 'Kubilas' }).boundingBox();
+    expect(row.height).toBeGreaterThanOrEqual(44);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(tub).toBeChecked();
+    await expect(pb.getByTestId('total')).toHaveText(eur(358)); // 288 + 70
+    await pb.getByTestId('cabin-cta').click();
+    await expect(page).toHaveURL(/uzklausa\?.*in=2027-06-22.*out=2027-06-24/);
+    await expect(page.getByLabel('Namelis')).toHaveValue('silas');
+    await expect(page.getByTestId('summary').getByTestId('total')).toHaveText(eur(358));
+    await page.getByLabel('Vardas').fill('Testas');
+    await page.getByLabel('El. paštas').fill('testas@example.com');
+    await page.getByTestId('consent').check();
+    await page.getByTestId('submit').click();
+    await expect(page.getByTestId('form-success')).toBeVisible();
+  });
+});
